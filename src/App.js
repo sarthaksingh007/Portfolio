@@ -6,13 +6,12 @@ import heroBgImage from '../src/assets/images/hero-bg.jpg';
 import Iaeng from "../src/assets/images/iaeng.jpg"
 import Blog1 from "../src/assets/images/blog-1.jpg"
 import HeroBanner from "../src/assets/images/hero-banner.jpg"
-import Portfolio1 from "../src/assets/images/portfolio-1.jpg"
-import Portfolio3 from "../src/assets/images/portfolio-3.jpg"
-import Portfolio4 from "../src/assets/images/portfolio-4.jpg"
-import Portfolio2 from "../src/assets/images/portfolio-2.jpg"
 import { MailOpenSharp } from 'react-ionicons'
 import { PhonePortraitOutline } from 'react-ionicons'
 import { LocationSharp } from 'react-ionicons'
+import { LogoLinkedin } from 'react-ionicons'
+import { LogoGithub } from 'react-ionicons'
+import { CodeSlashOutline } from 'react-ionicons'
 import AA from "../src/assets/images/aa.jpg"
 import AbsImg from "../src/assets/images/absolute-image.jpg"
 import ScrollToTop from "react-scroll-to-top";
@@ -22,6 +21,87 @@ import { ArrowForwardSharp } from 'react-ionicons'
 
 import { AnalyticsSharp } from 'react-ionicons'
 
+// Site content. Experience, projects and skills are copied from the resume;
+// keep the wording and the numbers in sync with it.
+const headline = 'Backend & AI Engineer | 2 Years | Python, FastAPI, PostgreSQL, ClickHouse, LLM Apps';
+
+const experience = [
+  {
+    company: 'Nitro Commerce, Gurugram',
+    url: 'https://nitrocommerce.ai/',
+    title: 'SDE 1',
+    dates: 'October 2025 - Present',
+    mode: 'On-site',
+    points: [
+      'Migrated the OLAP warehouse from Redshift to ClickHouse via S3 and ETL pipelines, lowering cost by INR 10K/day and query latency on billion-row tables from 12s to under 1s.',
+      'Automated incremental ETL jobs moving 50M+ rows/day from AWS RDS into ClickHouse, with batched inserts, row-count checks and retries.',
+      'Built an ads automation service on FastAPI, ARQ workers and PostgreSQL that schedules start/stop for 1,000+ campaigns, saving INR 5M+ in ad spend.',
+      'Optimized the brand dashboard reporting APIs for 150+ concurrent clients with connection pooling, pagination and partitioned materialized views, cutting response time from 3s to 0.2s.',
+      'Engineered LangChain + LangGraph chatbots used by brands, persisting memory in PostgreSQL so chats resume across sessions, handling 1,000+ conversations daily.',
+    ],
+  },
+  {
+    company: 'Zodiaclabs, Gurugram',
+    url: 'https://zodiac.nitrocommerce.ai/',
+    title: 'Founding Engineer',
+    dates: 'January 2025 - September 2025',
+    mode: 'On-site',
+    points: [
+      'Developed a React Query data layer eliminating duplicate requests, trimming network calls by 40%.',
+      'Accelerated 20MB+ image-heavy tables (10K+ rows) to 60 FPS with list virtualization and lazy loading.',
+      'Shipped 15+ features with founders and designers, managing frontend state in Zustand.',
+      'Integrated Sentry and Mixpanel into ZodiacAI, tracking 25+ user events and cutting bug-resolution time.',
+      'Reduced initial bundle size by 35% through code splitting, improving load time from 3.5s to 1.8s.',
+    ],
+  },
+  {
+    company: 'GlowTechMor Private Limited, Bangalore',
+    url: 'https://www.glowtechmor.com/',
+    title: 'MERN Stack Intern',
+    dates: 'November 2023 - May 2024',
+    mode: 'Remote',
+    points: [
+      'Enhanced the RailKafe React/Redux UI with 10+ REST APIs, raising the Lighthouse score from 60 to 85+.',
+      'Delivered EmailHub MERN modules and Slack integrations, writing setup guides for 20+ teammates.',
+    ],
+  },
+];
+
+const projects = [
+  {
+    name: 'Nyaya Search: AI Legal Research Engine',
+    stack: 'Python, FastAPI, PostgreSQL + pgvector, Redis, Groq API, bge-m3, Cloudflare Code Mode, MCP, Docker',
+    linkLabel: 'Live',
+    url: 'https://nyaya.paediaconnect.com/',
+    points: [
+      'Launched a RAG engine over 35,000+ Supreme Court judgments that answers legal questions with paragraph-level citations at p95 under 2s.',
+      'Constructed a PDF-to-embedding pipeline on PostgreSQL job queues, indexing 500K+ paragraphs in pgvector with hybrid keyword and vector search.',
+      'Validated every citation and quote in code before display, reaching 100% citation validity and 95% answer accuracy on a labelled test set.',
+      'Secured the public API with per-IP rate limits, a daily LLM budget cap and a Redis answer cache serving repeat answers in 46 ms.',
+    ],
+  },
+  {
+    name: 'Autonomous Multi-Agent Social Media Agency',
+    stack: 'CrewAI, FastAPI, React, TypeScript, PostgreSQL, Docker, Pydantic',
+    linkLabel: 'GitHub',
+    url: 'https://github.com/sarthaksingh007/ai_agent_social',
+    points: [
+      'Created a CrewAI pipeline where 4 AI agents research, write, validate and publish social content.',
+      'Designed a Docker-based FastAPI + PostgreSQL backend with validated handoffs across 3 workers.',
+      'Implemented CI/CD on GitHub Actions and Cloudflare Tunnel, adding test gates and under 5-minute releases.',
+    ],
+  },
+];
+
+const skills = [
+  { title: 'Languages', items: 'Python, TypeScript, JavaScript, SQL, C++' },
+  { title: 'Backend', items: 'FastAPI, Node.js, Express.js, NestJS, REST APIs, GraphQL, WebSockets, Microservices, ARQ' },
+  { title: 'AI & LLMs', items: 'LangChain, LangGraph, CrewAI, RAG, Vector Databases (pgvector, Pinecone), AI Agents, MCP, Prompt Engineering, OpenAI API' },
+  { title: 'Databases', items: 'PostgreSQL, ClickHouse, MongoDB, Redis, MySQL, ETL Pipelines' },
+  { title: 'Cloud & DevOps', items: 'AWS (S3, RDS, EC2, Redshift), Docker, Nginx, GitHub Actions (CI/CD), Linux, Git' },
+  { title: 'Frontend', items: 'React, Next.js, Redux, Zustand, React Query, Tailwind CSS' },
+  { title: 'Automation & Tools', items: 'Selenium, Puppeteer, Sentry, Mixpanel' },
+];
 
 
 function App() {
@@ -98,6 +178,11 @@ function App() {
                 </a>
               </li>
               <li>
+                <a href="#experience" className="navbar-link" data-nav-link>
+                  Experience
+                </a>
+              </li>
+              <li>
                 <a href="#portfolio" className="navbar-link" data-nav-link>
                   Projects
                 </a>
@@ -119,7 +204,7 @@ function App() {
               </li>
               <li>
                 <a
-                  href="https://www.linkedin.com/in/sarthak661"
+                  href="https://www.linkedin.com/in/sarthak661/"
                   className="navbar-link"
                   data-nav-link
                 >
@@ -141,7 +226,7 @@ function App() {
             <div className="container">
               <div className="hero-banner">
 
-                <img src={HeroBanner} width="800" height="864" loading="lazy" alt="Ethan's Photo"
+                <img src={HeroBanner} width="800" height="864" loading="lazy" alt="Sarthak Singh"
                   className="img-cover" />
 
               </div>
@@ -149,13 +234,13 @@ function App() {
               <div className="hero-content">
                 <h2 className="hero-title">
                   <span>Hello I'm</span>
-                  <strong>Sarthak</strong>MERN Stack Developer From India
+                  <strong>Sarthak</strong>{headline}
                 </h2>
                 <p className="hero-text">
-                  A creative developer specializing in Frontend and Backend Web-Dev.
+                  SDE 1 at Nitro Commerce, Gurugram, India.
                 </p>
                 <div className="btn-group">
-                  <a href="http://bit.ly/3EHSBz5" className="btn btn-primary blue">Download Resume</a>
+                  <a href="https://drive.google.com/file/d/1gtyBG9kNowlpW8idl87woQu0C3aJqlD3/view" className="btn btn-primary blue">Resume</a>
                   <a href="#about" className="btn">About Me</a>
                 </div>
               </div>
@@ -167,10 +252,10 @@ function App() {
             <div className="container">
               <figure className="about-banner">
 
-                <img src={AA} width="800" height="652" loading="lazy" alt="Ethan's Photo"
+                <img src={AA} width="800" height="652" loading="lazy" alt="Sarthak Singh"
                   className="img-cover" />
 
-                <img src={AbsImg} width="800" height="717" loading="lazy" alt="Ethan's Photo"
+                <img src={AbsImg} width="800" height="717" loading="lazy" alt="Sarthak Singh"
                   className="abs-img" />
 
                 <div className="abs-icon abs-icon-1">
@@ -203,23 +288,46 @@ function App() {
 
               </figure>
               {/* About Content */}
-              <div class="about-content">
-                <p className="section-subtitle">Curious Fellow</p>
-                <h2 className="h2 section-title">Exploring New Ideas</h2>
+              <div className="about-content">
+                <p className="section-subtitle">About Me</p>
+                <h2 className="h2 section-title">Backend & AI Engineer</h2>
                 <p className="section-text" style={{ textAlign: 'justify' }}>
-                  I'm a dedicated developer currently pursuing <b>B.Tech degree</b> in <b>Information Technology</b> at{' '}
-                  <b>Indian Institute of Information Technology, Una (Himachal Pradesh)</b>.
+                  I am a Backend & AI Engineer with 2 years of experience, currently <b>SDE 1</b> at{' '}
+                  <b>Nitro Commerce, Gurugram</b>. I work with Python, FastAPI, PostgreSQL, ClickHouse and LLM apps.
                 </p>
                 <p className="section-text" style={{ textAlign: 'justify' }}>
-                  Passionate about web development using the MERN (MongoDB, Express.js, React, Node.js) and Next.js stack,
-                  with a commitment to creating applications that enhance user experiences and address real-world challenges.
-                  Over the past year, I have gathered extensive experience in various web development projects, Institute's
-                  platforms, dynamic chat web application. My goal is to leverage my expertise to continue crafting
-                  innovative solutions in the realm of MERN and Next.js stack web development, ultimately delivering valuable
-                  digital experiences that benefit users.
+                  I hold a <b>B.Tech</b> in <b>Information Technology</b> from{' '}
+                  <b>Indian Institute of Information Technology, Una</b> (April 2021 - May 2025).
                 </p>
                 <a href="#portfolio" className="btn btn-primary blue">View Projects</a>
               </div>
+            </div>
+          </section>
+
+          {/* Experience Section */}
+          <section className="section experience" id="experience">
+            <div className="container">
+              <p className="section-subtitle">Experience</p>
+              <h2 className="h2 section-title">Work Experience</h2>
+              <ul className="experience-list">
+                {experience.map((job) => (
+                  <li key={job.company}>
+                    <div className="experience-card">
+                      <h3 className="h3 card-title">
+                        <a href={job.url}>{job.company}</a>
+                      </h3>
+                      <p className="card-subtitle">
+                        {job.title} | {job.dates} | {job.mode}
+                      </p>
+                      <ul className="card-points">
+                        {job.points.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
@@ -282,158 +390,38 @@ function App() {
           <section className="section portfolio" id="portfolio">
             <div className="container">
               {/* Portfolio Content */}
-              <p className="section-subtitle">Domain Experience</p>
-              <h2 className="h2 section-title">Projects</h2>
-              <p className="section-text">
-                These projects reflect my diverse experience in combining technology with real-world applications, with a
-                focus on user interface development, efficient data management, and demonstrating proficiency in various web
-                development technologies.
-              </p>
+              <p className="section-subtitle">Portfolio</p>
+              <h2 className="h2 section-title" style={{ marginBlockEnd: '80px' }}>Projects</h2>
               {/* Portfolio List */}
               <ul className="portfolio-list">
-                {/* Portfolio Card 1 */}
-                <li>
-                  <div className="portfolio-card" style={{ backgroundImage: `url(${Portfolio1})` }}>
-                    <div className="card-content">
-                      <p className="card-subtitle">Hostel Website (IIITU)</p>
-                      <h3 className="h3 card-title">
-                        This platform replaces paper-based processes, enhancing efficiency and convenience. Simplifying
-                        administrative work.
-                      </h3>
-                      <p className="card-subtitle">
-                        Skills Used: HTML, CSS, JavaScript and Google-Firebase <br />
-                        Hosted at <b>Github.com</b> <br />
-                        <br />
-                      </p>
-                      <br />
-                      <span className="btn-link">
-                        <a href="https://sarthaksingh007.github.io/hostelwebsite/">
-                          <span>Hosted Here</span>
-                        </a>
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span>
-                      <br />
-                      <span className="btn-link">
-                        <a href="https://github.com/sarthaksingh007/hostelwebsite">
-                          <span>Github</span>
-                        </a>
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span>
-                      <br />
+                {projects.map((project) => (
+                  <li key={project.name}>
+                    <div className="portfolio-card">
+                      <div className="card-content">
+                        <h3 className="h3 card-title">
+                          <a href={project.url}>{project.name}</a>
+                        </h3>
+                        <p className="card-subtitle">{project.stack}</p>
+                        <ul className="card-points">
+                          {project.points.map((point) => (
+                            <li key={point}>{point}</li>
+                          ))}
+                        </ul>
+                        <span className="btn-link">
+                          <a href={project.url}>
+                            <span>{project.linkLabel}</span>
+                          </a>
+                          <ArrowForwardSharp
+                            color={'#df2a2a'}
+                            title={""}
+                            height="25px"
+                            width="25px"
+                          />
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </li>
-                {/* Portfolio Card 2 */}
-                <li>
-                  <div className="portfolio-card" style={{ backgroundImage: `url(${Portfolio2})` }}>
-                    <div className="card-content">
-                      <p className="card-subtitle">
-                        <strong>Talk About It</strong>
-                      </p>
-                      <h3 className="h3 card-title">Counselling Website</h3>
-                      <p className="card-subtitle" style={{ color: '#ff0000' }}>
-                        Frameworks: HTML, CSS, Bootstrap <br />
-                        <b>JavaScript, ReactJs, NodeJs, ExpressJs, Web-socket</b>
-                        <br />
-                      </p>
-                      <br />
-                      <span className="btn-link">
-                        <a href="https://github.com/sarthaksingh007/letsTalkaboutit">
-                          <span>Github</span>
-                        </a>
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span>
-                      <br />
-                      <span className="btn-link">
-                        <a href="https://lets-talk-about-it-31u8.onrender.com/">
-                          <span>Hosted Here</span>
-                        </a>
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span>
-                    </div>
-                  </div>
-                </li>
-
-                <li>
-                  <div class="portfolio-card" style={{ backgroundImage: `url(${Portfolio3})` }}>
-                    <div class="card-content">
-
-                      <p class="card-subtitle">Simple UI</p>
-
-                      <h3 class="h3 card-title"></h3>
-
-                      <p class="card-subtitle">Frameworks: ReactJs, ChartJs<br />
-                        Hosted at <b>Github.com</b> <br /></p>
-                      <span class="btn-link">
-                        <a href="https://github.com/sarthaksingh007/project"><span>Github</span></a>
-
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span><br />
-                      <span class="btn-link">
-                        <a href="https://sarthaksingh007.github.io/project/"><span>Hosted Here</span></a>
-
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span>
-                    </div>
-                  </div>
-                </li>
-
-                <li>
-                  <div class="portfolio-card" style={{ backgroundImage: `url(${Portfolio4})` }}>
-                    <div class="card-content">
-
-                      <p class="card-subtitle">Mind-WELL</p>
-
-                      <h3 class="h3 card-title">Consultancy platform for mentally disturbed persons</h3>
-                      <p class="card-subtitle"><b>Ongoing</b> <br />
-                        Aims: Web-socket for user connection <br /> NodeJs for server, ReactJs for Frontend</p>
-                      <span class="btn-link">
-                        <a href="coming-soon.html"><span>Github</span></a>
-
-
-                        <ArrowForwardSharp
-                          color={'#df2a2a'}
-                          title={""}
-                          height="25px"
-                          width="25px"
-                        />
-                      </span>
-
-                    </div>
-                  </div>
-                </li>
-
-                {/* More portfolio cards can be added here */}
+                  </li>
+                ))}
               </ul>
             </div>
           </section>
@@ -443,58 +431,26 @@ function App() {
             <div className="container">
               {/* Skills Content */}
               <p className="section-subtitle">Skills</p>
-              <h2 className="h2 section-title">Developing with Age</h2>
-              <p className="section-text">
-                The combination of technical expertise, interpersonal abilities, and problem-solving aptitude contributes to
-                a well-rounded skillset that can lead to success in various aspects of life.
-              </p>
+              <h2 className="h2 section-title" style={{ marginBlockEnd: '70px' }}>Technical Skills</h2>
               {/* Skills List */}
               <ul className="skills-list">
+                {skills.map((row) => (
+                  <li className="skills-item" key={row.title}>
+                    <div className="skills-card" style={{ width: '95%', height: '100%' }}>
+                      <p className="skills-title">
+                        <strong>{row.title}</strong>
+                      </p>
+                      <p className="skills-text">
+                        <b>{row.items}</b>
+                      </p>
+                    </div>
+                  </li>
+                ))}
                 <li className="skills-item">
-                  <div className="skills-card" style={{ width: '95%' }}>
-                    <p className="skills-title">
-                      <strong>Tools</strong>
-                    </p>
-                    <p className="skills-text">
-                      <b>VS-Code, Replit <br /> Latex, Github <br /> Matlab, Canva </b>
-                    </p>
-                  </div>
-                </li>
-                <li className="skills-item">
-                  <div className="skills-card" style={{ width: '95%' }}>
-                    <p className="skills-title">
-                      <strong>Programming Languages</strong>
-                    </p>
-                    <p className="skills-text">
-                      <b>JavaScript <br /> C <br /> C++</b>
-                    </p>
-                  </div>
-                </li>
-                <li class="skills-item">
-                  <div class="skills-card" style={{ width: '95%' }}>
-                    <p class="skills-title"><strong>Frameworks</strong></p>
-                    <p class="skills-text"><b>ReactJs <br /> NextJs <br /> ExpressJs <br /> SASS</b> </p>
-                  </div>
-                </li>
-                <li class="skills-item">
-                  <div class="skills-card" style={{ width: '95%' }}>
-                    <p class="skills-title"><strong>Tech Skills</strong></p>
-                    <p class="skills-text"><b>HTML, CSS, JavaScript <br /> NodeJs, ExpressJs, Firebase <br />MongoDB, ReactJs,
-                      NextJs <br />Bootstrap, JQuery, Web-socket </b></p>
-                  </div>
-                </li>
-                <li class="skills-item">
-                  <div class="skills-card" style={{ width: '95%' }}>
-                    <p class="skills-title">Platforms</p>
-                    <p class="skills-text"><b>Linux <br /> Windows</b> </p>
-                  </div>
-                </li>
-                <li class="skills-item">
-                  <div class="skills-card" style={{ width: '95%' }}>
-                    <p class="skills-title"><strong>Coding Profiles</strong></p>
-                    <p class="skills-text"> <a href="https://leetcode.com/sarthak_2022/">LeetCode</a></p>
-                    <p class="skills-text"> <a href="https://auth.geeksforgeeks.org/user/sarthak_iiitu/">GeeksforGeeks</a>
-                    </p>
+                  <div className="skills-card" style={{ width: '95%', height: '100%' }}>
+                    <p className="skills-title"><strong>Coding Profiles</strong></p>
+                    <p className="skills-text"> <a href="https://leetcode.com/u/sarthak_2022/">LeetCode</a></p>
+                    <p className="skills-text"> <a href="https://github.com/sarthaksingh007">GitHub</a></p>
                   </div>
                 </li>
               </ul>
@@ -527,7 +483,7 @@ function App() {
                       </div>
                       <div>
                         <h3 className="contact-item-title">Address</h3>
-                        <address className="contact-item-link">Agra, Uttar Pradesh</address>
+                        <address className="contact-item-link">Gurugram, India</address>
                       </div>
                     </li>
                     <li className="contact-item">
@@ -541,7 +497,7 @@ function App() {
                       </div>
                       <div>
                         <h3 className="contact-item-title">Email</h3>
-                        <a href="mailto:sarthaksingh661@gmail.com" className="contact-item-link">sarthaksingh661@gmail.com</a>
+                        <a href="mailto:sarthak.iiitu@gmail.com" className="contact-item-link">sarthak.iiitu@gmail.com</a>
                       </div>
                     </li>
                     <li className="contact-item">
@@ -558,6 +514,48 @@ function App() {
                         <a href="tel:+917248132013" className="contact-item-link">+91 7248132013</a>
                       </div>
                     </li>
+                    <li className="contact-item">
+                      <div className="contact-icon">
+                        <LogoLinkedin
+                          color={'#ffffff'}
+                          title={""}
+                          height="35px"
+                          width="35px"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="contact-item-title">LinkedIn</h3>
+                        <a href="https://www.linkedin.com/in/sarthak661/" className="contact-item-link">linkedin.com/in/sarthak661</a>
+                      </div>
+                    </li>
+                    <li className="contact-item">
+                      <div className="contact-icon">
+                        <LogoGithub
+                          color={'#ffffff'}
+                          title={""}
+                          height="35px"
+                          width="35px"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="contact-item-title">GitHub</h3>
+                        <a href="https://github.com/sarthaksingh007" className="contact-item-link">github.com/sarthaksingh007</a>
+                      </div>
+                    </li>
+                    <li className="contact-item">
+                      <div className="contact-icon">
+                        <CodeSlashOutline
+                          color={'#ffffff'}
+                          title={""}
+                          height="35px"
+                          width="35px"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="contact-item-title">LeetCode</h3>
+                        <a href="https://leetcode.com/u/sarthak_2022/" className="contact-item-link">leetcode.com/u/sarthak_2022</a>
+                      </div>
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -571,7 +569,7 @@ function App() {
         <div class="container">
 
           <p class="copyright">
-            &copy; 2023 <a href="/" class="copyright-link">Sarthak</a>. All Rights Reseverd
+            &copy; 2026 <a href="/" class="copyright-link">Sarthak</a>. All Rights Reserved
           </p>
 
           <ul class="footer-list">

@@ -433,6 +433,65 @@ body {
 
 
 /*-----------------------------------*\
+  #EXPERIENCE (cards reuse the portfolio card colours and type)
+\*-----------------------------------*/
+
+.experience .section-title {
+  margin-block-end: 80px;
+}
+
+.experience-list {
+  display: grid;
+  gap: 40px;
+}
+
+.experience-card {
+  background-color: var(--independence);
+  padding: 50px 20px;
+  border-radius: var(--radius-20);
+  font-family: var(--ff-barlow);
+  color: var(--white);
+  font-weight: var(--fw-600);
+}
+
+.experience-card .card-title {
+  margin-block-end: 5px;
+  font-size: 2.5rem;
+}
+
+.experience-card .card-subtitle {
+  color: var(--orange-soda);
+  margin-block-end: 20px;
+  font-size: 2rem;
+}
+
+/* bullet lists inside experience and project cards */
+
+.card-points {
+  margin-block: 15px 25px;
+  padding-inline-start: 22px;
+}
+
+.card-points li {
+  list-style: disc;
+  font-size: 1.8rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.card-points li:not(:last-child) {
+  margin-block-end: 8px;
+}
+
+.experience-card .card-points {
+  margin-block-end: 0;
+}
+
+
+
+
+
+/*-----------------------------------*\
   #PORTFOLIO
 \*-----------------------------------*/
 
@@ -916,6 +975,10 @@ textarea.contact-input {
 
   .portfolio-card:is(:hover, :focus) {
     background-size: 130%;
+  }
+
+  .experience-card {
+    padding-inline: 80px;
   }
 
 
