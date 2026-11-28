@@ -1,0 +1,203 @@
+---
+import Figure from './Figure.astro';
+import { nyaya } from '../data/site';
+
+const stages = nyaya.pipeline;
+---
+
+<div class="pipe panel" data-scene="pipeline">
+  <div class="panel__head">
+    <h3 class="label pipe__title">Pipeline · PDF to cited answer</h3>
+    <p class="label">{stages.length} stages</p>
+  </div>
+
+  <ol class="pipe__stages">
+    {stages.map((s, i) => (
+      <li>
+        <p class="pipe__name"><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{s.name}</p>
+        <p class="pipe__fig"><Figure src={s.figure} count={s.count} accent={s.key} /></p>
+        <p class="pipe__cap">{s.caption}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="pipe__guard">
+    <p class="label">{nyaya.safeguardsLabel}</p>
+    <div>
+      <ul class="dots">
+        {nyaya.safeguards.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+    <p class="pipe__acc">{nyaya.accuracy}</p>
+  </div>
+</div>
+
+<style>
+  .pipe__title {
+    color: var(--text);
+  }
+
+  .pipe__stages {
+    --rail: rgb(92 200 255 / 0.6);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: calc(var(--pad) + 4px) var(--pad) var(--pad);
+  }
+
+  .pipe__stages li {
+    position: relative;
+    padding: 24px 18px 0 0;
+  }
+
+  /* The rail: a data-flow line with one node per stage. */
+  .pipe__stages li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 1px;
+    background: var(--rail);
+  }
+
+  .pipe__stages li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 3px var(--panel);
+  }
+
+  .pipe__stages li:last-child::before {
+    right: 5px;
+  }
+
+  /* Arrow head at the end of the rail. */
+  .pipe__stages::after {
+    content: '';
+    position: absolute;
+    right: var(--pad);
+    top: calc(var(--pad) + 4px);
+    border-block: 3.5px solid transparent;
+    border-left: 6px solid var(--blue);
+  }
+
+  .pipe__name {
+    display: flex;
+    gap: 8px;
+    font: 400 12px/1.5 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .pipe__name span {
+    color: var(--muted);
+  }
+
+  .pipe__fig {
+    margin-top: 10px;
+  }
+
+  .pipe__fig :global(.fig) {
+    font-size: clamp(1.375rem, 2.1vw, 1.625rem);
+  }
+
+  .pipe__cap {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .pipe__guard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 20px;
+    padding: 12px var(--pad);
+    border-top: 1px solid var(--line);
+  }
+
+  .pipe__acc {
+    margin-left: auto;
+    font: 400 13px/1.6 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  @media (max-width: 980px) {
+    .pipe__stages {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 28px;
+    }
+
+    .pipe__stages li:nth-child(3)::before {
+      right: 0;
+    }
+
+    .pipe__stages::after {
+      top: auto;
+      bottom: calc(var(--pad) + 0px);
+      display: none;
+    }
+
+    .pipe__acc {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .pipe__stages {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+      padding-top: var(--pad);
+    }
+
+    .pipe__stages li {
+      display: grid;
+      grid-template-columns: 7.25rem minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: baseline;
+      padding: 0 0 22px 22px;
+    }
+
+    .pipe__stages li:last-child {
+      padding-bottom: 0;
+    }
+
+    /* The rail turns vertical. */
+    .pipe__stages li::before {
+      left: 3px;
+      right: auto;
+      top: 8px;
+      bottom: -8px;
+      width: 1px;
+      height: auto;
+    }
+
+    .pipe__stages li:last-child::before {
+      display: none;
+    }
+
+    .pipe__stages li::after {
+      top: 6px;
+    }
+
+    .pipe__name {
+      grid-column: 1 / -1;
+    }
+
+    .pipe__fig {
+      margin-top: 6px;
+    }
+
+    .pipe__cap {
+      margin-top: 6px;
+    }
+  }
+</style>

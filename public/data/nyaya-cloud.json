@@ -1,0 +1,628 @@
+{
+ "count": 25498,
+ "file": "nyaya-cloud.bin",
+ "bytes": 254980,
+ "layout": [
+  {
+   "name": "position",
+   "type": "int16",
+   "items": 3,
+   "offset": 0,
+   "note": "divide by 32767 and multiply by 1.25"
+  },
+  {
+   "name": "cluster",
+   "type": "uint8",
+   "items": 1,
+   "offset": 152988
+  },
+  {
+   "name": "year",
+   "type": "uint8",
+   "items": 1,
+   "offset": 178486,
+   "note": "year minus 2000; 0 means before 2000 (a cited older paragraph that was embedded for this export)"
+  },
+  {
+   "name": "judgment",
+   "type": "uint16",
+   "items": 1,
+   "offset": 203984,
+   "note": "index into nyaya-titles.json"
+  }
+ ],
+ "order": "shuffled: any prefix is a uniform random subsample",
+ "total_embedded": 583103,
+ "total_judgments": 38397,
+ "judgments_in_sample": 2683,
+ "projection": "UMAP (cosine, 30 neighbours) of 1024-d bge-m3 paragraph embeddings to 3-d",
+ "clusters": [
+  {
+   "id": 0,
+   "count": 2885,
+   "terms": [
+    "arbitration",
+    "arbitrator",
+    "award",
+    "compensation",
+    "tribunal",
+    "agreement",
+    "arbitral",
+    "contract"
+   ],
+   "centroid": [
+    0.2688,
+    0.3699,
+    -0.076
+   ],
+   "label": "Arbitration & insolvency"
+  },
+  {
+   "id": 1,
+   "count": 3828,
+   "terms": [
+    "accused",
+    "bail",
+    "offence",
+    "sentence",
+    "section",
+    "criminal",
+    "trial",
+    "evidence"
+   ],
+   "centroid": [
+    -0.3875,
+    -0.1833,
+    0.0962
+   ],
+   "label": "Criminal procedure & bail"
+  },
+  {
+   "id": 2,
+   "count": 2552,
+   "terms": [
+    "goods",
+    "tax",
+    "assessee",
+    "income",
+    "duty",
+    "excise",
+    "act",
+    "notification"
+   ],
+   "centroid": [
+    0.371,
+    -0.0058,
+    -0.2953
+   ],
+   "label": "Tax & customs"
+  },
+  {
+   "id": 3,
+   "count": 2825,
+   "terms": [
+    "accused",
+    "deceased",
+    "evidence",
+    "singh",
+    "prosecution",
+    "witnesses",
+    "injuries",
+    "death"
+   ],
+   "centroid": [
+    -0.7721,
+    -0.2875,
+    0.0173
+   ],
+   "label": "Murder trials & evidence"
+  },
+  {
+   "id": 4,
+   "count": 1939,
+   "terms": [
+    "candidates",
+    "selection",
+    "marks",
+    "promotion",
+    "college",
+    "post",
+    "rules",
+    "committee"
+   ],
+   "centroid": [
+    0.2415,
+    -0.1199,
+    0.4883
+   ],
+   "label": "Recruitment & promotion"
+  },
+  {
+   "id": 5,
+   "count": 3355,
+   "terms": [
+    "order",
+    "appeal",
+    "high court",
+    "high",
+    "petition",
+    "passed",
+    "dated",
+    "writ"
+   ],
+   "centroid": [
+    -0.16,
+    0.1645,
+    0.0256
+   ],
+   "label": "Appeals & writs"
+  },
+  {
+   "id": 6,
+   "count": 2968,
+   "terms": [
+    "constitution",
+    "article",
+    "power",
+    "law",
+    "justice",
+    "state",
+    "jurisdiction",
+    "scc"
+   ],
+   "centroid": [
+    0.0603,
+    -0.2387,
+    0.0321
+   ],
+   "label": "Constitutional law"
+  },
+  {
+   "id": 7,
+   "count": 3412,
+   "terms": [
+    "land",
+    "property",
+    "suit",
+    "possession",
+    "acquisition",
+    "sale",
+    "defendant",
+    "plaintiff"
+   ],
+   "centroid": [
+    -0.0052,
+    0.1674,
+    -0.501
+   ],
+   "label": "Land & property"
+  },
+  {
+   "id": 8,
+   "count": 1734,
+   "terms": [
+    "service",
+    "pension",
+    "employees",
+    "employee",
+    "pay",
+    "scheme",
+    "retirement",
+    "benefits"
+   ],
+   "centroid": [
+    0.1569,
+    0.2213,
+    0.4065
+   ],
+   "label": "Pension & labour"
+  }
+ ],
+ "questions": {
+  "basic-structure": {
+   "query": [
+    0.281,
+    -0.4533,
+    0.0661
+   ],
+   "hits": [
+    22436,
+    24031,
+    8307,
+    16216,
+    24103,
+    5844,
+    2671,
+    3115,
+    24799,
+    10195,
+    23293,
+    24187,
+    19523,
+    1154,
+    21936,
+    13295,
+    21496,
+    2167,
+    22547,
+    24688,
+    19796,
+    440,
+    23126,
+    4828,
+    8183,
+    7850,
+    11150,
+    25174,
+    3970,
+    18766,
+    460,
+    4363,
+    25439,
+    11008,
+    22437,
+    235,
+    11397,
+    7487,
+    4506,
+    12721
+   ],
+   "sources": {
+    "S1": 19523,
+    "S3": 12721,
+    "S6": 19750,
+    "S10": 16216
+   },
+   "cluster": 6
+  },
+  "electoral-bonds": {
+   "query": [
+    0.6012,
+    -0.6879,
+    0.1156
+   ],
+   "hits": [
+    19255,
+    3208,
+    22045,
+    12366,
+    3786,
+    23712,
+    24636,
+    9336,
+    24312,
+    19576,
+    14113,
+    5105,
+    1699,
+    6563,
+    10040,
+    12508,
+    8915,
+    16844,
+    4972,
+    307,
+    16291,
+    3366,
+    2624,
+    10746,
+    18802,
+    8268,
+    19498,
+    7848,
+    24842,
+    15220,
+    20792,
+    3262,
+    25217,
+    18616,
+    2428,
+    9965,
+    20894,
+    8234,
+    7822,
+    3491
+   ],
+   "sources": {
+    "S4": 19255,
+    "S5": 12508,
+    "S7": 22045
+   },
+   "cluster": 6
+  },
+  "anticipatory-bail": {
+   "query": [
+    -0.3184,
+    -0.2725,
+    0.3738
+   ],
+   "hits": [
+    7746,
+    7461,
+    7108,
+    4914,
+    703,
+    21337,
+    15025,
+    14055,
+    13636,
+    6222,
+    23575,
+    17132,
+    21052,
+    84,
+    6798,
+    24398,
+    24351,
+    9821,
+    23661,
+    13070,
+    17847,
+    7170,
+    11645,
+    6267,
+    498,
+    7847,
+    591,
+    19290,
+    1836,
+    19592,
+    9414,
+    24975,
+    4240,
+    4600,
+    9142,
+    10264,
+    7340,
+    6889,
+    17077,
+    11971
+   ],
+   "sources": {
+    "S1": 9821,
+    "S2": 23575,
+    "S5": 13636,
+    "S6": 21337,
+    "S7": 4240,
+    "S9": 9414
+   },
+   "cluster": 1
+  },
+  "tax-reopen": {
+   "query": [
+    0.5768,
+    0.1623,
+    -0.3867
+   ],
+   "hits": [
+    5774,
+    1670,
+    6110,
+    22565,
+    9224,
+    8812,
+    8180,
+    22952,
+    16545,
+    10398,
+    6180,
+    19843,
+    10499,
+    24069,
+    10687,
+    5199,
+    12627,
+    1806,
+    3794,
+    16121,
+    14535,
+    22052,
+    1587,
+    6562,
+    12459,
+    17980,
+    25008,
+    16871,
+    21562,
+    1932,
+    5288,
+    17759,
+    339,
+    6524,
+    10080,
+    18448,
+    22202,
+    15667,
+    1401,
+    1070
+   ],
+   "sources": {
+    "S1": 16545,
+    "S3": 5774,
+    "S5": 1670,
+    "S8": 9224,
+    "S10": 10398
+   },
+   "cluster": 2
+  },
+  "moratorium": {
+   "query": [
+    0.5308,
+    0.4359,
+    -0.2429
+   ],
+   "hits": [
+    22548,
+    19783,
+    16208,
+    7353,
+    432,
+    12172,
+    22152,
+    19731,
+    15632,
+    12294,
+    5162,
+    4197,
+    10180,
+    7934,
+    9675,
+    14906,
+    6551,
+    15640,
+    22425,
+    2183,
+    11192,
+    14461,
+    20774,
+    4621,
+    2290,
+    4436,
+    836,
+    13572,
+    11604,
+    5954,
+    19922,
+    15179,
+    16027,
+    21946,
+    1877,
+    1910,
+    16304,
+    20139,
+    3516,
+    23272
+   ],
+   "sources": {
+    "S1": 22152,
+    "S2": 7353,
+    "S7": 2183,
+    "S10": 19783,
+    "S12": 432
+   },
+   "cluster": 0
+  },
+  "basic-structure-hi": {
+   "query": [
+    0.2804,
+    -0.4516,
+    0.0664
+   ],
+   "hits": [
+    24031,
+    22436,
+    8307,
+    5844,
+    24103,
+    1154,
+    10195,
+    25439,
+    21936,
+    7850,
+    24799,
+    16216,
+    4615,
+    24187,
+    24188,
+    8183,
+    3115,
+    11150,
+    23293,
+    24688,
+    2671,
+    17133,
+    19523,
+    4828,
+    22547,
+    23126,
+    10400,
+    13193,
+    8115,
+    17692,
+    19169,
+    20249,
+    21496,
+    25348,
+    2167,
+    19369,
+    18766,
+    13072,
+    6414,
+    9513
+   ],
+   "sources": {
+    "S1": 24031,
+    "S2": 24799,
+    "S3": 1154,
+    "S4": 21936,
+    "S5": 22436,
+    "S6": 25439,
+    "S9": 24103
+   },
+   "cluster": 6
+  },
+  "acquittal-appeal": {
+   "query": [
+    -0.238,
+    -0.209,
+    -0.1238
+   ],
+   "hits": [
+    17009,
+    952,
+    13454,
+    5483,
+    9564,
+    13625,
+    10249,
+    2333,
+    14297,
+    14606,
+    10054,
+    12034,
+    13651,
+    7902,
+    12069,
+    894,
+    8088,
+    19180,
+    827,
+    15877,
+    23353,
+    8299,
+    7720,
+    22758,
+    19754,
+    20342,
+    22582,
+    2856,
+    20329,
+    874,
+    19831,
+    1991,
+    10790,
+    2378,
+    7649,
+    11997,
+    3660,
+    14088,
+    7699,
+    15805
+   ],
+   "sources": {
+    "S2": 12069,
+    "S3": 9564,
+    "S4": 22582,
+    "S6": 24849,
+    "S7": 13625
+   },
+   "cluster": 1
+  }
+ },
+ "years": [
+  2012,
+  2026
+ ],
+ "cluster_note": "9 k-means clusters in the projected space; labels written by hand from each cluster's most distinctive words (terms)",
+ "sample_note": "25,498 paragraphs: 10 random paragraphs from each of 2,600 random judgments, plus the 40 nearest paragraphs and the cited paragraphs for each recorded question, out of 583,103 embedded paragraphs"
+}

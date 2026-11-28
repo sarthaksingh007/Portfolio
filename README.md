@@ -1,70 +1,51 @@
-# Getting Started with Create React App
+# Portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Single-page portfolio. Static HTML built with [Astro](https://astro.build), plain CSS and a
+few lines of TypeScript. No UI framework.
 
-## Available Scripts
+## Run it
 
-In the project directory, you can run:
+Needs Node 24.
 
-### `npm start`
+```bash
+npm install
+npm run dev        # http://localhost:4321, live reload
+npm run build      # writes dist/
+npm run preview    # serves dist/ on http://localhost:4321
+npm run check      # type check
+npm run poster     # re-render the still images of the point cloud (after a build; see src/scene/README.md)
+npm run og         # re-render the share image public/og.png with the point cloud (after a build)
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Change the content
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| What | Where |
+| --- | --- |
+| All text, numbers and links | `src/data/site.ts` |
+| Recorded Nyaya Search answers | `src/data/nyaya-demo.json` |
+| Point cloud of the embedding window | `public/data/nyaya-cloud.bin`, `nyaya-cloud.json`, `nyaya-titles.json` (exports from Nyaya Search) |
+| Still images of the point cloud | `public/poster/*.webp`, made by `npm run poster` |
+| Resume PDF | `public/Sarthak_Singh_Resume.pdf` |
+| Share image | `scripts/og.html` (layout and text), then `npm run build && npm run og` writes `public/og.png` |
 
-### `npm test`
+Every number on the page comes from the resume; keep `src/data/site.ts` in sync with it.
+The only exception is the embedding window, whose counts are read from
+`public/data/nyaya-cloud.json` at build time.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Layout
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+src/
+  data/        site.ts (content), nyaya-demo.json (recorded answers)
+  components/  one .astro file per section
+  layouts/     Base.astro: head, fonts, the background canvas
+  lib/         build-time helpers (figure notation, answer markup, case titles)
+  scripts/     main.ts: menu, counters, query race, question panel
+               instrument.ts: controls of the embedding window
+  styles/      global.css: tokens and shared pieces
+  scene/       the three.js point cloud behind the page (see its README)
+scripts/       poster.mjs (still images of the point cloud), og.mjs + og.html (share image),
+               browser.mjs (headless Chrome, shared by both)
+public/        favicon, share image, resume, data/ and poster/ for the scene
+vercel.json    tells Vercel to build with Astro and serve dist/
+```

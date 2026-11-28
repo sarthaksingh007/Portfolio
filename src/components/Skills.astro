@@ -1,0 +1,50 @@
+---
+import { skills } from '../data/site';
+---
+
+<section class="section" id="skills" aria-labelledby="skills-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="skills-h"><span aria-hidden="true">05 / </span>Skills</h2>
+    </div>
+
+    <dl class="skills panel">
+      {skills.map((group) => (
+        <div class="skills__row">
+          <dt class="label">{group.title}</dt>
+          <dd>
+            <ul class="tags">
+              {group.items.map((item) => <li class="tag">{item}</li>)}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .skills__row {
+    display: grid;
+    grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
+    column-gap: var(--gap);
+    align-items: baseline;
+    padding: 13px var(--pad);
+  }
+
+  .skills__row + .skills__row {
+    border-top: 1px solid var(--line);
+  }
+
+  .skills dt {
+    color: var(--text);
+  }
+
+  @media (max-width: 640px) {
+    .skills__row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 10px;
+      padding-block: 14px;
+    }
+  }
+</style>

@@ -1,0 +1,210 @@
+---
+import { person, nav } from '../data/site';
+---
+
+<header class="bar" data-bar>
+  <div class="wrap bar__in">
+    <a class="bar__mark" href="#top" aria-label={`${person.name}, back to top`}>
+      <svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M9 1H1v7h8v7H1M21 1h-8v7h8v7h-8" />
+      </svg>
+      <span>{person.wordmark}</span>
+    </a>
+
+    <nav class="bar__nav" id="nav" aria-label="Sections">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} data-nav>
+              <span aria-hidden="true">{item.no}</span>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="btn btn--primary btn--sm bar__resume" href={person.resume} type="application/pdf">
+      Resume
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M6 1v7.5M2.5 5.5 6 9l3.5-3.5M1.5 11h9" />
+      </svg>
+    </a>
+
+    <button class="bar__menu" type="button" aria-expanded="false" aria-controls="nav" data-menu>
+      <span class="sr-only">Sections</span>
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path class="bar__menu-a" d="M2 5h12M2 11h12" />
+        <path class="bar__menu-b" d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar__in {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--bar);
+  }
+
+  .bar__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    padding-block: 8px;
+    color: var(--text);
+    font: 500 13px/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .bar__mark svg {
+    color: var(--amber);
+  }
+
+  .bar__mark:hover {
+    text-decoration: none;
+    color: #fff;
+  }
+
+  .bar__nav ul {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bar__nav a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 2px;
+    color: var(--text-2);
+    font: 400 13px/1 var(--font-mono);
+    letter-spacing: 0.02em;
+    transition: color 120ms;
+  }
+
+  .bar__nav a span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .bar__nav a:hover,
+  .bar__nav a[aria-current='true'] {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .bar__nav a[aria-current='true'] span {
+    color: var(--amber);
+  }
+
+  .bar__resume {
+    margin-left: 8px;
+  }
+
+  .bar__menu {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .bar__menu:hover {
+    border-color: var(--muted);
+  }
+
+  .bar__menu-b,
+  .bar__menu[aria-expanded='true'] .bar__menu-a {
+    display: none;
+  }
+
+  .bar__menu[aria-expanded='true'] .bar__menu-b {
+    display: inline;
+  }
+
+  @media (max-width: 860px) {
+    :global(.js) .bar__menu {
+      display: inline-flex;
+    }
+
+    .bar__in {
+      flex-wrap: wrap;
+      column-gap: 8px;
+    }
+
+    .bar__resume {
+      min-height: 36px;
+      margin-left: 0;
+    }
+
+    .bar__menu {
+      width: 36px;
+      height: 36px;
+    }
+
+    /* Below the bar: a full-width list. Always open when scripts are off. */
+    .bar__nav {
+      order: 5;
+      flex: 0 0 100%;
+      margin-inline: calc(-1 * var(--gutter));
+      flex-basis: calc(100% + 2 * var(--gutter));
+      padding: 6px var(--gutter) 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    :global(.js) .bar__nav:not(.is-open) {
+      display: none;
+    }
+
+    .bar__nav ul {
+      flex-wrap: wrap;
+      gap: 0 4px;
+    }
+
+    .bar__nav a {
+      padding: 12px 10px;
+      font-size: 14px;
+    }
+
+    :global(.js) .bar__nav ul {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    :global(.js) .bar__nav li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    :global(.js) .bar__nav a {
+      display: flex;
+      padding: 14px 2px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .bar__mark {
+      letter-spacing: 0.06em;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import AskPanel from './AskPanel.astro';
+import Instrument from './Instrument.astro';
+import Pipeline from './Pipeline.astro';
+import { nyaya } from '../data/site';
+---
+
+<section class="section" id="nyaya" data-scene="nyaya" aria-labelledby="nyaya-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="nyaya-h"><span aria-hidden="true">02 / </span>{nyaya.name}</h2>
+    </div>
+
+    <div class="intro">
+      <div class="intro__lede">
+        <p class="label">{nyaya.kind}</p>
+        <p class="intro__big">{nyaya.lede[0]}</p>
+        <p class="intro__small">{nyaya.lede[1]}</p>
+      </div>
+      <div class="intro__side">
+        <a class="btn" href={nyaya.live.href} rel="noopener">
+          {nyaya.live.label}
+          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 1.5h6v6M8.5 1.5l-7 7" /></svg>
+        </a>
+        <div>
+          <p class="label">Stack</p>
+          <ul class="dots intro__stack">
+            {nyaya.stack.map((t) => <li>{t}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <Instrument />
+    <AskPanel />
+    <Pipeline />
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 28px clamp(24px, 8vw, 96px);
+    align-items: start;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  .intro__big {
+    margin-top: 10px;
+    color: var(--text);
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .intro__small {
+    margin-top: 14px;
+    font-size: 1.0625rem;
+  }
+
+  .intro__side {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+    padding-top: 4px;
+  }
+
+  .intro__stack {
+    margin-top: 8px;
+  }
+
+  .section :global(.ask) {
+    margin-bottom: var(--gap);
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

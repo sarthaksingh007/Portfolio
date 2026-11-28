@@ -1,0 +1,1030 @@
+---
+// The embedding-space window. The fixed canvas behind the page shows through it and the
+// scene (src/scene) docks the point cloud into `.inst__stage`. Everything here is plain
+// HTML: until the scene runs, and whenever it cannot, the window shows a still image and
+// the questions still pick the answer in the panel below.
+import raw from '../data/nyaya-demo.json';
+import { embedding } from '../data/site';
+import { cloudMeta, formatInt, twinOf } from '../lib/cloud';
+import { firstSentence, langOf, slug, verdict, type Demo } from '../lib/nyaya';
+import { CLUSTER_COLORS } from '../scene/palette';
+
+const demo = raw as unknown as Demo;
+const meta = cloudMeta();
+const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
+
+const drawn = formatInt(meta.count);
+const total = formatInt(meta.total_embedded);
+const [capBefore = '', capAfter = ''] = fill(embedding.caption, { total, drawn: '\u0000' }).split('\u0000');
+
+const clusters = meta.clusters.map((c) => ({
+  ...c,
+  color: CLUSTER_COLORS[c.id] ?? '#8794a6',
+}));
+
+const questions = demo.questions
+  .filter((q) => meta.questions[q.id])
+  .map((q, i) => {
+    const point = meta.questions[q.id]!;
+    const sid = slug(q.id);
+    const twin = langOf(q.question) === 'hi' ? twinOf(q.id, meta) : null;
+    return {
+      id: q.id,
+      sid,
+      no: `Q${i + 1}`,
+      question: q.question,
+      lang: langOf(q.question),
+      readout: fill(embedding.readout, {
+        n: point.hits.length,
+        total,
+        topic: meta.clusters[point.cluster]?.label ?? q.topic ?? '',
+      }),
+      sentence: firstSentence(q.answer),
+      sentenceLang: langOf(q.answer),
+      link: verdict(q).flagged ? embedding.readLinkFlagged : embedding.readLink,
+      twin: twin ? fill(embedding.sameSpot, { shared: twin.shared, n: point.hits.length }) : null,
+    };
+  });
+
+// The Ask panel's radio buttons are the one record of which question is chosen.
+// These rules mark the matching item and read-out here without any script.
+const switchCss = questions
+  .map(
+    (q) =>
+      `#nyaya:has(#nq-${q.sid}:checked) .iq[data-q="${q.id}"]{border-color:var(--amber);color:var(--text)}` +
+      `#nyaya:has(#nq-${q.sid}:checked) .iq[data-q="${q.id}"] .iq__no{color:var(--amber)}` +
+      `#nyaya:has(#nq-${q.sid}:checked) .read[data-q="${q.id}"]{display:block}`,
+  )
+  .join('');
+---
+
+<div class="inst" id="embedding" role="group" aria-labelledby="embedding-h" data-inst data-step="3">
+  <div class="inst__head">
+    <h3 class="label inst__title" id="embedding-h">{embedding.title}</h3>
+    <p class="inst__cap">
+      {capBefore}<span data-drawn-count>{drawn}</span>{capAfter}
+      <span class="inst__cap-model">· {embedding.model}</span>
+    </p>
+  </div>
+
+  <div class="inst__window frame" data-scene-anchor="instrument">
+    <picture class="inst__poster">
+      <source media="(max-width: 860px)" srcset="/poster/embedding-tall.webp" />
+      <img src="/poster/embedding-wide.webp" alt={embedding.posterAlt} loading="lazy" decoding="async" />
+    </picture>
+    <div class="inst__stage" data-scene-stage></div>
+    <!-- While a question is in focus the scene draws the whole cloud, small, into this box. -->
+    <div class="inst__map" data-map aria-hidden="true">
+      <span class="inst__map-label">{embedding.mapLabel}</span>
+      <i class="inst__map-mark" data-map-mark></i>
+    </div>
+    <svg class="inst__leaders" data-leaders aria-hidden="true"></svg>
+    <div class="inst__tags" data-tags aria-hidden="true"></div>
+    <i class="inst__ring" data-ring aria-hidden="true" hidden></i>
+    <p class="inst__tip" data-tip aria-hidden="true" hidden></p>
+
+    <div class="inst__qs">
+      <p class="label inst__label">{embedding.questionsLabel} <span>{questions.length}</span></p>
+      <ul>
+        {questions.map((q) => (
+          <li>
+            <label class="iq" for={`nq-${q.sid}`} data-q={q.id}>
+              <span class="iq__no" aria-hidden="true">{q.no}</span>
+              <span class="iq__text" lang={q.lang}>{q.question}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="inst__legend">
+      <p class="label inst__label">{embedding.topicsLabel} <span>{clusters.length}</span></p>
+      <ul>
+        {clusters.map((c) => (
+          <li>
+            <button class="lg" type="button" data-cluster={c.id} aria-pressed="false">
+              <i style={`--c:${c.color}`}></i>
+              <span class="lg__name">{c.label}</span>
+              <span class="lg__n">{formatInt(c.count)}</span>
+            </button>
+            <p class="lg__terms">{c.terms.join(' · ')}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="inst__note inst__note--live">{embedding.topicsHint}</p>
+      <p class="inst__note inst__note--still">{embedding.topicsHintStill}</p>
+    </div>
+
+    <div class="inst__tour" data-tour>
+      <p class="sr-only" id="tour-label">{embedding.tourLabel}</p>
+      {embedding.tour.map((s, i) => (
+        <p class="tour__cap" data-cap={i + 1}>
+          <span class="tour__cap-text"><span class="tour__cap-name">{String(i + 1).padStart(2, '0')} {s.name}</span>{s.caption}</span>
+        </p>
+      ))}
+      <ol aria-labelledby="tour-label">
+        {embedding.tour.map((s, i) => (
+          <li>
+            <button class="ts" type="button" data-step={i + 1} aria-pressed={i === 2 ? 'true' : 'false'}>
+              <span class="ts__no">{String(i + 1).padStart(2, '0')}</span>
+              <span class="ts__name">{s.name}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="inst__read" aria-live="polite">
+      {questions.map((q) => (
+        <div class="read" data-q={q.id}>
+          <p class="read__meta">{q.readout}</p>
+          <p class="read__text" lang={q.sentenceLang}>{q.sentence}</p>
+          {q.twin && <p class="read__twin">{q.twin}</p>}
+          <a class="link read__link" href="#ask" data-read-link>
+            {q.link}
+            <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 1v7.5M1.5 5 5 8.5 8.5 5" /></svg>
+          </a>
+        </div>
+      ))}
+    </div>
+
+    <p class="inst__hint" data-hint>
+      <span class="inst__hint-mouse">{embedding.hintMouse}</span>
+      <span class="inst__hint-touch">{embedding.hintTouch}</span>
+    </p>
+    <button class="btn btn--sm inst__reset" type="button" data-reset>{embedding.reset}</button>
+    <p class="inst__still">{embedding.still}</p>
+  </div>
+
+  <p class="inst__foot">
+    <span>Sample: {meta.sample_note}.</span>
+    <span class="inst__foot-proj">Projection: {meta.projection}.</span>
+    <span>{embedding.topicsNote}</span>
+  </p>
+</div>
+
+<style is:inline set:html={switchCss}></style>
+
+<style>
+  .inst {
+    margin-bottom: var(--gap);
+    scroll-margin-top: calc(var(--bar) + 16px);
+  }
+
+  .inst__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 20px;
+    margin-bottom: 10px;
+  }
+
+  .inst__title {
+    color: var(--text);
+  }
+
+  .inst__cap {
+    font: 400 12px/1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+  }
+
+  .inst__cap-model {
+    color: var(--muted);
+  }
+
+  /* ----------------------------------------------------------------- window */
+
+  .inst__window {
+    --edge: 14px;
+    --plate: rgb(9 12 17 / 0.9);
+    position: relative;
+    height: clamp(520px, 70vh, 720px);
+    /* Sideways drags turn the cloud; up and down still scrolls the page. */
+    touch-action: pan-y;
+  }
+
+  .inst__poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The scene centres the cloud in this box. */
+  .inst__stage {
+    position: absolute;
+    inset: var(--edge) 270px 96px 300px;
+    pointer-events: none;
+  }
+
+  .inst__leaders,
+  .inst__tags {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------------------- small map */
+
+  /* A see-through box like the window itself; only the frame, the label and the ring are HTML. */
+  .inst__map {
+    position: absolute;
+    left: 300px;
+    top: var(--edge);
+    width: 196px;
+    height: 140px;
+    overflow: hidden;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  :global(html[data-gl='live']) .inst[data-step='4'] .inst__map,
+  :global(html[data-gl='live']) .inst[data-step='5'] .inst__map {
+    visibility: visible;
+  }
+
+  .inst__map-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 1px 7px 2px;
+    background: var(--plate);
+    font: 400 10.5px/1.5 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  /* Rings the place the question landed. */
+  .inst__map-mark {
+    position: absolute;
+    left: -10px;
+    top: -10px;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--amber);
+    border-radius: 50%;
+    /* A dark edge on both sides keeps the ring readable over any topic colour. */
+    box-shadow:
+      0 0 0 1.5px rgb(7 9 13 / 0.85),
+      inset 0 0 0 1.5px rgb(7 9 13 / 0.85);
+    will-change: transform;
+  }
+
+  .inst__label {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 1px 6px 1px 0;
+    background: var(--plate);
+    box-shadow: -6px 0 0 var(--plate);
+    color: var(--text-2);
+  }
+
+  .inst__label span {
+    margin-left: 6px;
+    color: var(--muted);
+  }
+
+  /* -------------------------------------------------------------- questions */
+
+  .inst__qs {
+    position: absolute;
+    left: var(--edge);
+    top: var(--edge);
+    width: 272px;
+  }
+
+  .inst__qs ul {
+    display: grid;
+    gap: 4px;
+  }
+
+  .inst :global(.iq) {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: baseline;
+    width: 100%;
+    padding: 6px 9px 7px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--plate);
+    color: var(--text-2);
+    font: 400 13px/1.38 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 120ms,
+      color 120ms;
+  }
+
+  .inst :global(.iq:hover) {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .inst :global(.iq.is-on) {
+    border-color: var(--amber);
+    color: var(--text);
+  }
+
+  .inst :global(.iq__no) {
+    font: 400 11px/1.6 var(--font-mono);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .inst :global(.iq.is-on .iq__no) {
+    color: var(--amber);
+  }
+
+  .inst :global(.iq__text) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* While the camera is on a question, its item is filled as well as outlined. */
+  .inst[data-focus] :global(.iq.is-on) {
+    background: rgb(40 29 9 / 0.94);
+  }
+
+  /* ----------------------------------------------------------------- legend */
+
+  /* One plate for the heading, the list and the note under it. */
+  .inst__legend {
+    position: absolute;
+    right: var(--edge);
+    top: var(--edge);
+    width: 244px;
+    padding: 7px 0 66px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--plate);
+  }
+
+  .inst__legend .inst__label {
+    margin: 0 0 3px 9px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .inst__legend ul {
+    display: grid;
+  }
+
+  .lg {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 3px 9px;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: 400 12.5px/1.5 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lg i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .lg__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lg__n {
+    font: 400 11px/1.6 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .lg:hover,
+  .lg[aria-pressed='true'] {
+    background: var(--panel-up);
+    color: var(--text);
+  }
+
+  .lg[aria-pressed='true'] {
+    box-shadow: inset 2px 0 0 var(--c-on, var(--text));
+  }
+
+  .lg:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* One isolated topic: the others step back in the list too. */
+  .inst__legend[data-isolated] .lg:not(.is-iso) {
+    color: var(--muted);
+  }
+
+  .inst__legend[data-isolated] .lg:not(.is-iso) i {
+    opacity: 0.35;
+  }
+
+  /* The words that set a topic apart take the place of the note while it is pointed at. */
+  .inst__note,
+  .lg__terms {
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 7px;
+    height: 52px;
+    font: 400 11.5px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .lg__terms {
+    display: none;
+    color: var(--text-2);
+  }
+
+  .inst__legend li:hover .lg__terms,
+  .inst__legend li:focus-within .lg__terms,
+  .lg.is-iso + .lg__terms {
+    display: block;
+  }
+
+  .inst__legend:has(li:hover, li:focus-within, .lg.is-iso) .inst__note {
+    visibility: hidden;
+  }
+
+  .inst__legend[data-isolated] li:not(:has(.is-iso)) .lg__terms {
+    display: none;
+  }
+
+  :global(html[data-gl='live']) .inst__note--still,
+  :global(html:not([data-gl='live'])) .inst__note--live {
+    display: none;
+  }
+
+  /* In a short window the plate gives up its lower part while the read-out is on screen
+     (a question in focus, or the still image), so the two never overlap. */
+  @media (max-height: 799px) {
+    .inst[data-focus] .inst__legend,
+    :global(html:not([data-gl='live'])) .inst__legend {
+      padding-bottom: 5px;
+    }
+
+    .inst[data-focus] .inst__note,
+    .inst[data-focus] .lg__terms,
+    :global(html:not([data-gl='live'])) .inst__note,
+    :global(html:not([data-gl='live'])) .lg__terms {
+      display: none !important;
+    }
+  }
+
+  /* ------------------------------------------------------------------- tour */
+
+  .inst__tour {
+    position: absolute;
+    left: var(--edge);
+    bottom: var(--edge);
+    max-width: calc(100% - 2 * var(--edge) - 120px);
+  }
+
+  .inst__tour ol {
+    display: flex;
+    gap: 4px;
+  }
+
+  .ts {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--plate);
+    color: var(--text-2);
+    font: 400 12px/30px var(--font-mono);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color 120ms,
+      color 120ms;
+  }
+
+  .ts__no {
+    color: var(--muted);
+  }
+
+  .ts:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .ts[aria-pressed='true'] {
+    border-color: var(--blue);
+    color: var(--text);
+  }
+
+  .ts[aria-pressed='true'] .ts__no {
+    color: var(--blue);
+  }
+
+  .tour__cap {
+    display: none;
+    max-width: 44rem;
+    margin-bottom: 9px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  /* The caption sits on the canvas; each line carries its own dark ground. */
+  .tour__cap-text {
+    padding: 2px 6px 3px 0;
+    background: var(--plate);
+    box-shadow: -6px 0 0 var(--plate);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .tour__cap-name {
+    display: none;
+  }
+
+  .inst[data-step='1'] .tour__cap[data-cap='1'],
+  .inst[data-step='2'] .tour__cap[data-cap='2'],
+  .inst[data-step='3'] .tour__cap[data-cap='3'],
+  .inst[data-step='4'] .tour__cap[data-cap='4'],
+  .inst[data-step='5'] .tour__cap[data-cap='5'],
+  .inst[data-step='6'] .tour__cap[data-cap='6'] {
+    display: block;
+  }
+
+  /* --------------------------------------------------------------- read-out */
+
+  .inst__read {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(var(--edge) + 44px);
+    width: 300px;
+  }
+
+  .read {
+    display: none;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--line-up);
+    border-left: 2px solid var(--amber);
+    border-radius: 2px;
+    background: var(--plate);
+  }
+
+  .read.is-on {
+    display: block;
+  }
+
+  .read__meta {
+    font: 400 11px/1.5 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .read__text {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .read__twin {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  .read__link {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  /* ------------------------------------------------------- small live parts */
+
+  .inst__hint {
+    position: absolute;
+    left: 300px;
+    right: 270px;
+    top: var(--edge);
+    font: 400 11px/1.5 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--muted);
+    pointer-events: none;
+    transition: opacity 400ms;
+  }
+
+  .inst__hint span {
+    padding: 2px 8px;
+    background: var(--plate);
+  }
+
+  .inst__hint-touch {
+    display: none;
+  }
+
+  .inst__reset {
+    position: absolute;
+    right: var(--edge);
+    bottom: var(--edge);
+    background: var(--plate);
+  }
+
+  .inst__still {
+    position: absolute;
+    left: var(--edge);
+    bottom: var(--edge);
+    max-width: 30rem;
+    padding: 5px 9px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--plate);
+    font: 400 11.5px/1.5 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  .inst :global(.mark) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0 4px;
+    border: 1px solid var(--amber);
+    border-radius: 2px;
+    background: rgb(20 14 2 / 0.92);
+    color: var(--amber);
+    font: 500 11px/16px var(--font-mono);
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  .inst :global(.mark--q) {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--ink);
+  }
+
+  .inst :global(.inst__leaders line) {
+    stroke: rgb(255 178 36 / 0.7);
+    stroke-width: 1;
+  }
+
+  /* Marks the point the tooltip is about. */
+  .inst__ring {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--text);
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .inst__tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    max-width: 320px;
+    padding: 7px 10px 8px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: rgb(9 12 17 / 0.96);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .inst__tip :global(span) {
+    display: block;
+    margin-top: 3px;
+    font: 400 11px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* Live-only controls stay out of the way until the scene is running. */
+  .inst__tour,
+  .inst__reset,
+  .inst__hint,
+  .inst__tags,
+  .inst__leaders {
+    visibility: hidden;
+  }
+
+  :global(html[data-gl='live']) .inst__tour,
+  :global(html[data-gl='live']) .inst__reset,
+  :global(html[data-gl='live']) .inst__hint,
+  :global(html[data-gl='live']) .inst__tags,
+  :global(html[data-gl='live']) .inst__leaders {
+    visibility: visible;
+  }
+
+  :global(html[data-gl='live']) .inst__poster,
+  :global(html[data-gl='live']) .inst__still,
+  :global(html[data-gl='loading']) .inst__still {
+    display: none;
+  }
+
+  /* Live: the read-out belongs to steps 04 to 06, the hint to the resting cloud. */
+  :global(html[data-gl='live']) .inst:not([data-focus]) .inst__read {
+    display: none;
+  }
+
+  :global(html[data-gl='live']) .inst:not([data-step='3']) .inst__hint,
+  .inst[data-touched] .inst__hint {
+    opacity: 0;
+  }
+
+  :global(html[data-gl='live']) .inst__window {
+    cursor: grab;
+  }
+
+  :global(html[data-gl='live']) .inst__window[data-drag] {
+    cursor: grabbing;
+  }
+
+  /* ------------------------------------------------------------------- foot */
+
+  .inst__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin-top: 8px;
+    font: 400 11.5px/1.55 var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------- phone and tablet */
+
+  @media (max-width: 860px) {
+    .inst__window {
+      --edge: 10px;
+      height: clamp(500px, 62vh, 640px);
+    }
+
+    .inst__stage {
+      inset: 132px 0 100px;
+    }
+
+    /* A question in focus: the topic chips make room and the read-out sits above the questions. */
+    .inst[data-focus] .inst__stage {
+      top: 100px;
+      bottom: 236px;
+    }
+
+    .inst__map {
+      left: auto;
+      right: var(--edge);
+      top: 102px;
+      width: 116px;
+      height: 84px;
+    }
+
+    /* The close-up moves left of the small map while the map is shown. */
+    :global(html[data-gl='live']) .inst[data-step='4'] .inst__stage,
+    :global(html[data-gl='live']) .inst[data-step='5'] .inst__stage {
+      right: 122px;
+    }
+
+    :global(html[data-gl='live']) .inst[data-focus] .inst__legend {
+      display: none;
+    }
+
+    /* Still image: no steps on top, the read-out below. scripts/poster.mjs uses the same box. */
+    :global(html:not([data-gl='live'])) .inst__stage {
+      top: 52px;
+      bottom: 214px;
+    }
+
+    /* Steps: numbers only; the caption names the step. */
+    .inst__tour {
+      left: var(--edge);
+      right: var(--edge);
+      top: var(--edge);
+      bottom: auto;
+      display: flex;
+      flex-direction: column-reverse;
+      max-width: none;
+    }
+
+    .inst__tour ol {
+      margin-right: 106px;
+    }
+
+    .inst__tour li {
+      flex: 1 1 0;
+      max-width: 40px;
+    }
+
+    .ts {
+      width: 100%;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .ts__name {
+      display: none;
+    }
+
+    .tour__cap {
+      min-height: 3.9em;
+      margin: 8px 0 0;
+      font-size: 12.5px;
+    }
+
+    .tour__cap-name {
+      display: inline;
+      margin-right: 6px;
+      font: 400 11px/1.5 var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .inst__reset {
+      top: var(--edge);
+      bottom: auto;
+      padding: 0 10px;
+    }
+
+    .inst__hint {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 104px;
+    }
+
+    .inst[data-focus] .inst__hint {
+      display: none;
+    }
+
+    .inst__hint-mouse {
+      display: none;
+    }
+
+    .inst__hint-touch {
+      display: inline;
+    }
+
+    /* Topics: one row of chips that scrolls sideways. */
+    .inst__legend {
+      left: 0;
+      right: 0;
+      top: 104px;
+      width: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    :global(html:not([data-gl='live'])) .inst__legend {
+      top: var(--edge);
+    }
+
+    .inst__legend .inst__label,
+    .inst__note,
+    .inst__legend .lg__terms {
+      display: none !important;
+    }
+
+    .inst__legend ul {
+      display: flex;
+      gap: 4px;
+      padding: 2px var(--edge);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .inst__legend ul::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lg {
+      display: flex;
+      flex: none;
+      width: auto;
+      min-height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--line-up);
+      border-radius: 2px;
+      background: var(--plate);
+      white-space: nowrap;
+    }
+
+    .lg[aria-pressed='true'] {
+      border-color: var(--text-2);
+      box-shadow: none;
+    }
+
+    /* Questions: one row of cards at the bottom. */
+    .inst__qs {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: var(--edge);
+      width: auto;
+    }
+
+    .inst__qs .inst__label {
+      display: none;
+    }
+
+    .inst__qs ul {
+      display: flex;
+      gap: 6px;
+      padding: 2px var(--edge);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+    }
+
+    .inst__qs ul::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inst__qs li {
+      flex: 0 0 min(74%, 17rem);
+      scroll-snap-align: start;
+    }
+
+    .inst :global(.iq) {
+      height: 100%;
+      min-height: 58px;
+      align-content: start;
+    }
+
+    .inst__read {
+      left: var(--edge);
+      right: var(--edge);
+      bottom: 84px;
+      width: auto;
+    }
+
+    .read {
+      padding: 8px 10px 9px;
+    }
+
+    .read__text {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      font-size: 13px;
+    }
+
+    .read__twin {
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: 12px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .read__link {
+      margin-top: 5px;
+    }
+
+    .inst__still {
+      display: none;
+    }
+
+    .inst__foot-proj {
+      display: none;
+    }
+  }
+</style>

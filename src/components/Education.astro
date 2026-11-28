@@ -1,0 +1,72 @@
+---
+import { education } from '../data/site';
+---
+
+<section class="section" id="education" aria-labelledby="education-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="education-h"><span aria-hidden="true">06 / </span>Education</h2>
+    </div>
+
+    <div class="edu panel">
+      <div class="edu__cell">
+        <p class="label">{education.dates}</p>
+        <h3>{education.degree}</h3>
+        <p>{education.school}</p>
+        <p class="edu__grade mono">{education.grade}</p>
+      </div>
+      <div class="edu__cell">
+        <p class="label">{education.role.dates}</p>
+        <h3>{education.role.title}</h3>
+        <p>{education.role.org}</p>
+        <p class="edu__text">{education.role.text}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .edu__cell {
+    padding: 18px var(--pad) 20px;
+  }
+
+  .edu__cell + .edu__cell {
+    border-left: 1px solid var(--line);
+  }
+
+  .edu h3 {
+    margin-top: 8px;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+
+  .edu p:not(.label) {
+    font-size: 15px;
+  }
+
+  .edu__grade {
+    margin-top: 10px;
+    color: var(--text);
+    font-size: 14px !important;
+  }
+
+  .edu__text {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 720px) {
+    .edu {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .edu__cell + .edu__cell {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

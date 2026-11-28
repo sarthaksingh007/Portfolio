@@ -1,0 +1,112 @@
+---
+import Figure from './Figure.astro';
+import Warehouse from './Warehouse.astro';
+import { jobs } from '../data/site';
+---
+
+<section class="section" id="work" data-scene="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="work-h"><span aria-hidden="true">03 / </span>Work</h2>
+    </div>
+
+    <div class="jobs">
+      {jobs.map((job) => (
+        <article class:list={['job', 'panel', { 'job--open': job.id === 'nitro' }]} id={`job-${job.id}`}>
+          <header class="job__head">
+            <div class="job__who">
+              <h3>
+                <a href={job.href} rel="noopener">{job.company}</a>
+              </h3>
+              <p class="job__place">{job.place} · {job.mode}</p>
+            </div>
+            <p class="job__role">
+              <strong>{job.role}</strong>
+              <span>{job.dates}</span>
+            </p>
+          </header>
+
+          <ul class="rows">
+            {job.rows.map((row) => (
+              <li>
+                <div class="rows__key">
+                  <Figure src={row.figure} />
+                  <span class="rows__label">{row.label}</span>
+                </div>
+                <p class="rows__text">{row.text}</p>
+              </li>
+            ))}
+          </ul>
+
+          {job.id === 'nitro' && <Warehouse />}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .jobs {
+    display: grid;
+    gap: var(--gap);
+  }
+
+  /* The Nitro block holds a see-through strip (Warehouse.astro), so its background is
+     painted by its parts instead of the whole panel. */
+  .job--open {
+    background: none;
+  }
+
+  .job--open > .job__head,
+  .job--open > .rows {
+    background: var(--panel-bg);
+  }
+
+  .job__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    padding: 18px var(--pad) 16px;
+  }
+
+  .job__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+  }
+
+  .job h3 {
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .job h3 a {
+    color: inherit;
+  }
+
+  .job h3 a:hover {
+    color: var(--blue);
+  }
+
+  .job__place {
+    font: 400 12.5px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .job__role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    font: 400 13px/1.5 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  .job__role strong {
+    font-weight: 500;
+  }
+</style>

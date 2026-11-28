@@ -1,0 +1,38 @@
+---
+// Self-hosted IBM Plex, latin subset only, straight from the @fontsource packages.
+// The same hashed URLs feed the preload links and the @font-face rules.
+import sans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import sans600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
+import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import mono500 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
+
+// Range of the fontsource "latin" subset (from the packages' unicode.json).
+const latin =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+
+const face = (family: string, weight: number, url: string) =>
+  `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(${url}) format('woff2');unicode-range:${latin}}`;
+
+// Metric-matched local fallbacks, so the swap from system font to Plex does not
+// move any text. Values computed from the font files (average glyph width,
+// ascent 1025, descent 275 on a 1000-unit em) against Arial and Courier New.
+const fallbacks = [
+  `@font-face{font-family:'Plex Sans Fallback';font-weight:400;src:local('Arial'),local('Liberation Sans'),local('Roboto');size-adjust:101.2%;ascent-override:101.3%;descent-override:27.2%;line-gap-override:0%}`,
+  `@font-face{font-family:'Plex Sans Fallback';font-weight:600;src:local('Arial Bold'),local('Arial'),local('Liberation Sans Bold'),local('Roboto Bold');size-adjust:97.3%;ascent-override:105.3%;descent-override:28.3%;line-gap-override:0%}`,
+  `@font-face{font-family:'Plex Mono Fallback';src:local('Courier New'),local('Liberation Mono'),local('Menlo'),local('Roboto Mono'),local('DejaVu Sans Mono');size-adjust:100%;ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%}`,
+];
+
+const css = [
+  face('IBM Plex Sans', 400, sans400),
+  face('IBM Plex Sans', 600, sans600),
+  face('IBM Plex Mono', 400, mono400),
+  face('IBM Plex Mono', 500, mono500),
+  ...fallbacks,
+].join('');
+
+// All four files are used above the fold (name, lede, labels, metric figures).
+const preload = [sans400, sans600, mono400, mono500];
+---
+
+{preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
+<style is:inline set:html={css}></style>

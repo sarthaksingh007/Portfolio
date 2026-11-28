@@ -1,0 +1,45 @@
+---
+// A number set in mono with its unit set small. Notation: see src/data/site.ts.
+import { parseFigure, splitCount, type CountSplit, type FigurePart } from '../lib/figure';
+
+interface Props {
+  src: string;
+  /** Count the first number up once when it scrolls into view. */
+  count?: boolean;
+  /** Accent colour for the figure, or for the value after the arrow. */
+  accent?: boolean;
+  class?: string;
+}
+
+const { src, count = false, accent = false, class: cls } = Astro.props;
+const fig = parseFigure(src);
+const pair = fig.sides.length > 1;
+const last = fig.sides.length - 1;
+
+let counted = false;
+const sides = fig.sides.map((side, si) => ({
+  role: pair ? (si === last ? 'to' : 'from') : 'only',
+  parts: side.parts.map((part: FigurePart) => {
+    let split: CountSplit | null = null;
+    if (count && !counted && part.kind === 'num' && si === last) {
+      split = splitCount(part.text);
+      if (split) counted = true;
+    }
+    return { ...part, split };
+  }),
+}));
+---
+
+<span class:list={['fig', cls, { 'fig--key': accent, 'fig--pair': pair }]}>{sides.map((side, si) => (
+  <Fragment>{si > 0 && (
+    <Fragment><svg class="fig__arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h9.5M6.5 2 10.5 6l-4 4" /></svg><span class="sr-only"> to </span></Fragment>
+  )}<span class:list={['fig__side', `fig__side--${side.role}`]}>{side.parts.map((part) =>
+    part.kind === 'unit' ? (
+      <span class:list={['fig__u', { fig__gap: part.gapBefore }]}>{part.text}</span>
+    ) : (
+      <span class:list={['fig__n', { fig__gap: part.gapBefore }]}>{part.split ? (
+        <Fragment>{part.split.before}<span data-count={part.split.target}>{part.split.digits}</span>{part.split.after}</Fragment>
+      ) : part.text}</span>
+    ),
+  )}</span></Fragment>
+))}</span>

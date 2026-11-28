@@ -1,0 +1,724 @@
+---
+// Recorded questions and answers from the running system. Not a live call.
+// Works without JavaScript: the questions are radio buttons and CSS shows the
+// answer that belongs to the checked one.
+import raw from '../data/nyaya-demo.json';
+import { nyaya } from '../data/site';
+import {
+  caseTitle,
+  formatDate,
+  formatMs,
+  langOf,
+  locator,
+  parseAnswer,
+  slug,
+  timingOf,
+  verdict,
+  type Demo,
+  type Inline,
+} from '../lib/nyaya';
+
+const demo = raw as unknown as Demo;
+const pending = demo.placeholder === true || demo.questions.length === 0;
+// The JSON's own note says where the answers were recorded; it is shown as written.
+const recordedLine =
+  demo.note?.trim() || `Recorded from the system on ${formatDate(demo.recorded_at)}. Not a live call.`;
+
+const questions = demo.questions.map((q, i) => {
+  const sid = slug(q.id);
+  const known = new Set(q.sources.map((s) => s.id));
+  const srcId = (id: string) => `src-${sid}-${slug(id)}`;
+  return {
+    ...q,
+    sid,
+    no: `Q${i + 1}`,
+    lang: langOf(q.question),
+    answerLang: langOf(q.answer),
+    blocks: parseAnswer(q.answer, known),
+    srcId,
+    // Null when the recording carries no timings: the whole row is then left out.
+    timing: timingOf(q),
+    verdict: verdict(q),
+    problems: q.checks?.problems ?? [],
+    sources: q.sources.map((s) => ({
+      ...s,
+      domId: srcId(s.id),
+      shown: caseTitle(s.title),
+      where: [s.year, locator(s)].filter(Boolean).join(' · '),
+      // Law report citation, plus the page when the summary line already shows the paragraph.
+      ref: [s.citation, s.para_no && s.page != null ? `page ${s.page}` : null].filter(Boolean).join(' · '),
+      lang: langOf(s.snippet),
+    })),
+  };
+});
+
+const problemLabel = (type: string) =>
+  type === 'unverified_quote' ? 'Quote not found word for word' : type.replace(/_/g, ' ');
+
+// One rule per question: show the answer whose radio is checked.
+const switchCss = questions
+  .map((q) => `.ask:has(#nq-${q.sid}:checked) #ans-${q.sid}{display:block}`)
+  .join('');
+---
+
+<div class="ask panel" id="ask" data-ask data-active-question={questions[0]?.id}>
+  <div class="panel__head">
+    <h3 class="label ask__title">Ask · recorded answers</h3>
+    {!pending && <p class="ask__rec">{recordedLine}</p>}
+  </div>
+
+  {pending ? (
+    <div class="ask__pending" data-pending>
+      <p class="label">Demo data pending</p>
+      <p>
+        The recorded questions and answers have not been added yet. This panel will show answers
+        from the system with their citations and sources.
+      </p>
+    </div>
+  ) : (
+    <fieldset>
+      <legend class="sr-only">Choose a recorded question</legend>
+      <div class="ask__body">
+      <div class="ask__list">
+        <p class="label ask__list-head">Questions <span>{questions.length}</span></p>
+        <ul>
+          {questions.map((q, i) => (
+            <li>
+              <label class="ask__q">
+                <input class="sr-only" type="radio" name="nyaya-question" id={`nq-${q.sid}`} value={q.id} checked={i === 0} />
+                <span class="ask__q-meta"><span aria-hidden="true">{q.no}</span>{q.topic && <span>{q.topic}</span>}</span>
+                <span class="ask__q-text" lang={q.lang}>{q.question}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ask__answers" data-answers>
+        {questions.map((q) => (
+          <article class="ask__answer" id={`ans-${q.sid}`} data-answer={q.id}>
+            <header class="ask__head">
+              <p class="label">{q.no}{q.topic ? ` · ${q.topic}` : ''}</p>
+              <h4 lang={q.lang}>{q.question}</h4>
+              <p class:list={['badge', { 'badge--flag': q.verdict.flagged }]}>
+                {q.verdict.flagged ? (
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 1.2 11 10.5H1L6 1.2ZM6 5v2.6M6 9v.2" /></svg>
+                ) : (
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m1.8 6.4 2.7 2.7 5.7-6" /></svg>
+                )}
+                <span>{q.verdict.text}</span>
+              </p>
+            </header>
+
+            <div class="ask__text" lang={q.answerLang}>
+              {q.blocks.map((block) => {
+                const cite = (id: string, known: boolean) =>
+                  known ? (
+                    <a class="cite" href={`#${q.srcId(id)}`} data-cite={q.srcId(id)}>{id}</a>
+                  ) : (
+                    <span class="cite cite--off">{id}</span>
+                  );
+                const flat = (nodes: Inline[]) =>
+                  nodes.map((n) => (n.t === 'text' ? n.v : n.t === 'cite' ? cite(n.id, n.known) : null));
+                const inline = (nodes: Inline[]) =>
+                  nodes.map((n) => (n.t === 'strong' ? <strong>{flat(n.c)}</strong> : flat([n])));
+                if (block.t === 'ol') return <ol>{block.items.map((it) => <li value={it.n}>{inline(it.c)}</li>)}</ol>;
+                if (block.t === 'ul') return <ul>{block.items.map((it) => <li>{inline(it)}</li>)}</ul>;
+                return <p>{block.lines.map((line, li) => <Fragment>{li > 0 && <br />}{inline(line)}</Fragment>)}</p>;
+              })}
+            </div>
+
+            {q.problems.length > 0 && (
+              <div class="ask__problems">
+                <p class="label">Flagged by the checker</p>
+                <p class="ask__problems-note">
+                  The citations are valid. {q.problems.length === 1 ? 'This quoted phrase was' : 'These quoted phrases were'} not
+                  found word for word in the sources:
+                </p>
+                <ul>
+                  {q.problems.map((p) => (
+                    <li>
+                      <span class="ask__problem-type">{problemLabel(p.type)}</span>
+                      <q lang={langOf(p.text)}>{p.text}</q>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {q.timing && (
+              <div class="ask__timing">
+                <p class="label">Timings</p>
+                {q.timing.search !== null && q.timing.llm !== null && (
+                  <div class="tbar" aria-hidden="true">
+                    <span class="tbar__seg tbar__seg--search" style={`flex-grow:${q.timing.search}`}></span>
+                    <span class="tbar__seg tbar__seg--llm" style={`flex-grow:${q.timing.llm}`}></span>
+                    {q.timing.other > 0 && <span class="tbar__seg tbar__seg--other" style={`flex-grow:${q.timing.other}`}></span>}
+                  </div>
+                )}
+                <dl class="tlist">
+                  {q.timing.search !== null && (
+                    <div><dt><i class="sw sw--search"></i>Search</dt><dd>{formatMs(q.timing.search)}</dd></div>
+                  )}
+                  {q.timing.llm !== null && (
+                    <div><dt><i class="sw sw--llm"></i>LLM</dt><dd>{formatMs(q.timing.llm)}</dd></div>
+                  )}
+                  {q.timing.total !== null && (
+                    <div><dt>Total</dt><dd>{formatMs(q.timing.total)}</dd></div>
+                  )}
+                  {q.timing.cached !== null && (
+                    <div class="tlist__cache"><dt>Repeat from cache</dt><dd>{formatMs(q.timing.cached)}</dd></div>
+                  )}
+                </dl>
+              </div>
+            )}
+
+            <div class="ask__sources">
+              <p class="label">Sources cited <span>{q.sources.length}</span></p>
+              <ol>
+                {q.sources.map((s, si) => (
+                  <li id={s.domId} class="src">
+                    <details open={si === 0}>
+                      <summary>
+                        <span class="src__row">
+                          <span class="src__id">{s.id}</span>
+                          <span class="src__title" title={s.shown}>{s.shown}</span>
+                          <span class="src__where">{s.where}</span>
+                          <svg class="src__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+                        </span>
+                      </summary>
+                      <div class="src__body">
+                        <blockquote lang={s.lang}>{s.snippet}</blockquote>
+                        {s.ref && <p class="src__cite">{s.ref}</p>}
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </article>
+        ))}
+      </div>
+      </div>
+    </fieldset>
+  )}
+
+  <div class="ask__foot">
+    {!pending && demo.model && <p>Model: <span class="mono">{demo.model}</span></p>}
+    <a class="link" href={nyaya.live.href} rel="noopener">
+      Ask your own on the live site
+      <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 1.5h6v6M8.5 1.5l-7 7" /></svg>
+    </a>
+  </div>
+</div>
+
+<style is:inline set:html={switchCss}></style>
+
+<style>
+  .ask {
+    scroll-margin-top: calc(var(--bar) + 16px);
+  }
+
+  .ask__title {
+    color: var(--text);
+  }
+
+  .ask__rec {
+    font: 400 12px/1.5 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .ask__pending {
+    margin: var(--pad);
+    padding: 20px;
+    border: 1px solid var(--amber);
+    background: rgb(255 178 36 / 0.06);
+  }
+
+  .ask__pending .label {
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+
+  .ask__body {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  /* ------------------------------------------------------------ questions */
+
+  .ask__list {
+    padding: var(--pad);
+    border-right: 1px solid var(--line);
+  }
+
+  .ask__list ul {
+    position: sticky;
+    top: calc(var(--bar) + 16px);
+    display: grid;
+    gap: 6px;
+  }
+
+  .ask__list-head {
+    margin-bottom: 12px;
+  }
+
+  .ask__list-head span,
+  .ask__sources .label span {
+    margin-left: 6px;
+    color: var(--text-2);
+  }
+
+  .ask__q {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 3px;
+    height: 100%;
+    padding: 9px 12px 11px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--well);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition:
+      border-color 120ms,
+      background-color 120ms,
+      color 120ms;
+  }
+
+  .ask__q-meta {
+    display: flex;
+    gap: 8px;
+    font: 400 11px/1.6 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .ask__q:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .ask__q:has(input:checked) {
+    border-color: var(--amber);
+    background: rgb(255 178 36 / 0.07);
+    color: var(--text);
+  }
+
+  .ask__q:has(input:checked) .ask__q-meta span:first-child {
+    color: var(--amber);
+  }
+
+  .ask__q:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  /* -------------------------------------------------------------- answers */
+
+  .ask__answer {
+    display: none;
+    padding: var(--pad);
+  }
+
+  /* Browsers without :has() keep the first answer on screen. */
+  @supports not selector(:has(a)) {
+    .ask__answer:first-child {
+      display: block;
+    }
+  }
+
+  .ask__head h4 {
+    margin-top: 6px;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 5px 10px 5px 8px;
+    border: 1px solid var(--line-up);
+    border-radius: 2px;
+    background: var(--well);
+    color: var(--text-2);
+    font: 400 12px/1.5 var(--font-mono);
+  }
+
+  .badge svg {
+    width: 12px;
+    height: 12px;
+    margin-top: 3px;
+    color: var(--blue);
+  }
+
+  .badge--flag {
+    border-color: rgb(255 178 36 / 0.6);
+    background: rgb(255 178 36 / 0.07);
+    color: var(--amber);
+  }
+
+  .badge--flag svg {
+    color: var(--amber);
+  }
+
+  .ask__text {
+    max-width: 68ch;
+    margin-top: 20px;
+    color: var(--text);
+    font-size: 15.5px;
+    line-height: 1.7;
+  }
+
+  .ask__text > * + * {
+    margin-top: 0.85em;
+  }
+
+  .ask__text ol,
+  .ask__text ul {
+    display: grid;
+    gap: 0.5em;
+    padding-left: 1.6em;
+  }
+
+  .ask__text ol {
+    list-style: decimal;
+  }
+
+  .ask__text ul {
+    list-style: disc;
+  }
+
+  .ask__text li::marker {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  /* Inline, not inline-block: a chip then stays on the line of the word and the full stop around it. */
+  .cite {
+    display: inline;
+    margin: 0 1px 0 3px;
+    padding: 1px 4px;
+    border: 1px solid rgb(255 178 36 / 0.5);
+    border-radius: 2px;
+    background: rgb(255 178 36 / 0.08);
+    color: var(--amber);
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 0;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+  }
+
+  .cite + .cite {
+    margin-left: 1px;
+  }
+
+  a.cite:hover {
+    border-color: var(--amber);
+    background: rgb(255 178 36 / 0.18);
+    text-decoration: none;
+  }
+
+  .cite--off {
+    border-color: var(--line-up);
+    background: none;
+    color: var(--muted);
+  }
+
+  .ask__problems {
+    max-width: 68ch;
+    margin-top: 20px;
+    padding: 12px 14px;
+    border-left: 2px solid var(--amber);
+    background: rgb(255 178 36 / 0.05);
+  }
+
+  .ask__problems .label {
+    color: var(--amber);
+  }
+
+  .ask__problems-note {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .ask__problems ul {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .ask__problems li {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .ask__problem-type {
+    display: block;
+    font: 400 11px/1.6 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  /* -------------------------------------------------------------- timings */
+
+  .ask__timing,
+  .ask__sources {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tbar {
+    display: flex;
+    gap: 2px;
+    height: 6px;
+    margin-top: 10px;
+    max-width: 30rem;
+  }
+
+  .tbar__seg {
+    flex: 0 0 0;
+    min-width: 2px;
+    border-radius: 3px;
+  }
+
+  /* Two series: darker steps of the page's blue and amber, checked for
+     colour-blind separation and contrast on the panel surface. */
+  .tbar__seg--search,
+  .sw--search {
+    background: #3a97d6;
+  }
+
+  .tbar__seg--llm,
+  .sw--llm {
+    background: #c7860f;
+  }
+
+  .tbar__seg--other {
+    background: var(--line-up);
+  }
+
+  .tlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 10px;
+    font: 400 12.5px/1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tlist div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .tlist dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+
+  .tlist dd {
+    color: var(--text);
+  }
+
+  .tlist__cache dd {
+    color: var(--amber);
+  }
+
+  .sw {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  /* -------------------------------------------------------------- sources */
+
+  .ask__sources ol {
+    margin-top: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .src {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--bar) + 16px);
+  }
+
+  .src summary {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .src__row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto 12px;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 4px 9px 0;
+  }
+
+  .src summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .src summary:hover .src__title {
+    color: #fff;
+  }
+
+  .src__id {
+    justify-self: start;
+    padding: 0 4px;
+    border: 1px solid rgb(255 178 36 / 0.5);
+    border-radius: 2px;
+    color: var(--amber);
+    font: 500 11px/16px var(--font-mono);
+  }
+
+  .src__title {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .src__where {
+    color: var(--muted);
+    font: 400 12px/1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .src__chev {
+    align-self: center;
+    width: 12px;
+    height: 12px;
+    color: var(--muted);
+    transition: transform 120ms;
+  }
+
+  .src details[open] .src__chev {
+    transform: rotate(180deg);
+  }
+
+  /* An open source shows its full title. */
+  .src details[open] .src__title {
+    white-space: normal;
+  }
+
+  .src__body {
+    padding: 2px 0 14px calc(2.5rem + 10px);
+  }
+
+  .src blockquote {
+    max-width: 64ch;
+    padding-left: 12px;
+    border-left: 1px solid var(--line-up);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .src__cite {
+    margin-top: 8px;
+    color: var(--muted);
+    font: 400 12px/1.5 var(--font-mono);
+  }
+
+  .src.is-hit {
+    background: rgb(255 178 36 / 0.07);
+    box-shadow: -8px 0 0 rgb(255 178 36 / 0.07), 8px 0 0 rgb(255 178 36 / 0.07);
+  }
+
+  /* ----------------------------------------------------------------- foot */
+
+  .ask__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 24px;
+    padding: 12px var(--pad);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .ask__foot .link {
+    margin-left: auto;
+  }
+
+  @media (max-width: 860px) {
+    .ask__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ask__list {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Phone and tablet: the questions become one row that scrolls sideways. */
+    .ask__list {
+      padding-bottom: 0;
+    }
+
+    .ask__list ul {
+      position: static;
+      display: flex;
+      gap: 8px;
+      margin-inline: calc(-1 * var(--pad));
+      padding: 2px var(--pad) var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--pad);
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-up) transparent;
+    }
+
+    .ask__list li {
+      flex: 0 0 min(78%, 19rem);
+      scroll-snap-align: start;
+    }
+
+    .ask__foot .link {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .src__row {
+      grid-template-columns: 2.5rem minmax(0, 1fr) 12px;
+      row-gap: 0;
+    }
+
+    .src__where {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .src__chev {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .src__body {
+      padding-left: 0;
+    }
+  }
+</style>

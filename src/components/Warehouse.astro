@@ -1,0 +1,442 @@
+---
+// Two small figures for the Redshift to ClickHouse migration: a query race and
+// the data path. HTML and CSS only; the race animates once when scrolled into view.
+import Figure from './Figure.astro';
+import { stream, warehouse } from '../data/site';
+
+const { race, flow } = warehouse;
+// The race plays at 5x speed: 12s of query time takes 2.4s on screen.
+const SPEED = 5;
+const summary = race.bars.map((b) => `${b.name} ${b.value}`).join(', ');
+---
+
+<div class="wh" data-scene="warehouse">
+  <div class="wh__body">
+  <p class="label wh__title">{warehouse.title}</p>
+
+  <div class="wh__grid">
+    <figure class="race" data-race data-speed={SPEED}>
+      <figcaption class="label">Fig. 1 · {race.caption}</figcaption>
+      <div class="race__plot" role="img" aria-label={`${race.caption}: ${summary}`}>
+        {race.bars.map((b) => (
+          <div class="race__row" style={`--v:${(b.seconds / race.max).toFixed(4)};--d:${(b.seconds / SPEED).toFixed(2)}s`}>
+            <span class="race__name">{b.name}</span>
+            <span class="race__track">
+              <span class:list={['race__bar', { 'race__bar--key': b.key }]}></span>
+              <span class="race__val" data-race-val={b.key ? undefined : ''} data-seconds={b.seconds} data-final={b.value}>{b.value}</span>
+            </span>
+          </div>
+        ))}
+        <div class="race__row race__row--axis" aria-hidden="true">
+          <span></span>
+          <span class="race__axis">
+            {race.ticks.map((t) => (
+              <i style={`--v:${(t / race.max).toFixed(4)}`}>{t === 0 ? '0' : `${t}s`}</i>
+            ))}
+          </span>
+        </div>
+      </div>
+      <p class="wh__note">{race.note} {race.extra}</p>
+    </figure>
+
+    <figure class="flow">
+      <figcaption class="label">Fig. 2 · {flow.caption}</figcaption>
+      <ol class="flow__nodes">
+        {flow.nodes.map((n) => (
+          <li class="flow__node">
+            <span class="flow__kind">{n.kind}</span>
+            <strong>{n.name}</strong>
+            {n.figure && <Figure src={n.figure} />}
+            <ul>
+              {n.notes.map((note) => <li>{note}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  </div>
+  </div>
+
+  <!-- A window onto the canvas behind the page: the scene (src/scene) lets its points
+       flow through it. Without the scene it is a plain strip with the three stage names. -->
+  <figure class="strip">
+    <div class="strip__window" data-scene-anchor="strip">
+      <ol class="strip__stages">
+        {stream.stages.map((s) => (
+          <li>
+            <strong>{s.name}</strong>
+            <span>{s.note}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <figcaption class="strip__cap">
+      <span class="label">Fig. 3 · {stream.title}</span>
+      <span class="strip__sim">{stream.caption}</span>
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  /* The block paints its background per part, so the strip can stay see-through. */
+  .wh {
+    border-top: 1px solid var(--line);
+  }
+
+  .wh__body {
+    padding: var(--pad);
+    background: var(--well);
+  }
+
+  /* ---------------------------------------------------------------- stream */
+
+  .strip__window {
+    position: relative;
+    height: clamp(132px, 14vw, 164px);
+    border-block: 1px solid var(--line-up);
+    /* Shown while the scene is not running. */
+    background: var(--well);
+  }
+
+  :global(html[data-gl='live']) .strip__window {
+    background: none;
+  }
+
+  .strip__stages {
+    position: absolute;
+    inset: 9px 0 auto;
+    font: 400 11px/1.5 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .strip__stages li {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    white-space: nowrap;
+  }
+
+  /* Same places as the three zones of the stream in the shader. */
+  .strip__stages li:nth-child(1) {
+    left: 5.6%;
+  }
+
+  .strip__stages li:nth-child(2) {
+    left: 49%;
+    transform: translateX(-50%);
+  }
+
+  .strip__stages li:nth-child(3) {
+    right: 5.6%;
+  }
+
+  .strip__stages strong {
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .strip__stages span {
+    color: var(--muted);
+  }
+
+  /* Without the scene: a rail through the three stages, like the pipeline above. */
+  .strip__window::after {
+    content: '';
+    position: absolute;
+    left: 5.6%;
+    right: 5.6%;
+    top: 58%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--blue) 50%, transparent 0) 0 0 / 8px 1px;
+    opacity: 0.6;
+  }
+
+  :global(html[data-gl='live']) .strip__window::after {
+    display: none;
+  }
+
+  .strip__cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 20px;
+    padding: 10px var(--pad) 12px;
+    background: var(--well);
+  }
+
+  .strip__sim {
+    font: 400 12px/1.5 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  .wh__title {
+    color: var(--text);
+  }
+
+  .wh__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 28px clamp(24px, 4vw, 48px);
+    margin-top: 16px;
+  }
+
+  .wh__note {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------------ query race */
+
+  .race__plot {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .race__row {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+  }
+
+  .race__name {
+    font: 400 12.5px/1.4 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  .race__track {
+    --room: 6ch; /* space kept free for the value at the tip */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    container-type: inline-size;
+    font: 500 13px/1 var(--font-mono);
+  }
+
+  .race__bar {
+    flex: none;
+    width: calc(var(--v) * (100% - var(--room)));
+    height: 14px;
+    border-radius: 0 4px 4px 0;
+    background: var(--tick);
+  }
+
+  .race__bar--key {
+    background: var(--amber);
+  }
+
+  .race__val {
+    min-width: 5ch;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Before the race starts (scripts on): bars closed, values hidden. */
+  :global(.js) .race:not(.is-run) .race__bar {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  :global(.js) .race:not(.is-run) .race__val {
+    visibility: hidden;
+  }
+
+  .race.is-run .race__bar {
+    animation: race-bar var(--d) linear both;
+  }
+
+  @keyframes race-bar {
+    from {
+      clip-path: inset(0 100% 0 0 round 0 4px 4px 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 0 4px 4px 0);
+    }
+  }
+
+  /* The value rides the tip of its bar. Needs container units; without them it just appears. */
+  @supports (width: 1cqw) {
+    .race.is-run .race__val {
+      animation: race-val var(--d) linear both;
+    }
+  }
+
+  @keyframes race-val {
+    from {
+      transform: translateX(calc(-1 * var(--v) * (100cqw - var(--room))));
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  .race__axis {
+    position: relative;
+    display: block;
+    height: 22px;
+    width: calc(100% - 6ch);
+    border-top: 1px solid var(--line-up);
+  }
+
+  .race__axis i {
+    position: absolute;
+    left: calc(var(--v) * 100%);
+    top: 0;
+    padding-top: 7px;
+    font: normal 400 11px/1 var(--font-mono);
+    color: var(--muted);
+    transform: translateX(-50%);
+  }
+
+  .race__axis i:first-child {
+    transform: none;
+  }
+
+  .race__axis i::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 4px;
+    background: var(--line-up);
+  }
+
+  .race__axis i:first-child::before {
+    left: 0;
+  }
+
+  /* ------------------------------------------------------------- data flow */
+
+  .flow__nodes {
+    --link: 26px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--link);
+    margin-top: 18px;
+  }
+
+  .flow__node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--line-up);
+    background: var(--panel);
+  }
+
+  /* Connector from the previous node: a data-flow line with an arrow head. */
+  .flow__node + .flow__node::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 20px;
+    width: var(--link);
+    height: 1px;
+    margin-right: 1px;
+    background: var(--blue);
+  }
+
+  .flow__node + .flow__node::after {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 17px;
+    margin-right: 1px;
+    border-block: 3.5px solid transparent;
+    border-left: 6px solid var(--blue);
+  }
+
+  .flow__kind {
+    font: 400 10.5px/1.5 var(--font-mono);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .flow__node strong {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .flow__node :global(.fig) {
+    margin-top: 2px;
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .flow__node :global(.fig__u) {
+    font-size: 0.74em;
+  }
+
+  .flow__node ul {
+    display: grid;
+    gap: 1px;
+    margin-top: 2px;
+    font: 400 11.5px/1.5 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  @media (max-width: 980px) {
+    .wh__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .strip__stages span {
+      display: none;
+    }
+
+    .flow__nodes {
+      --link: 20px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .flow__node {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 2px 12px;
+    }
+
+    .flow__kind {
+      grid-column: 1 / -1;
+    }
+
+    .flow__node ul {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 14px;
+    }
+
+    .flow__node + .flow__node::before {
+      right: auto;
+      left: 20px;
+      top: auto;
+      bottom: 100%;
+      width: 1px;
+      height: var(--link);
+      margin: 0 0 1px;
+    }
+
+    .flow__node + .flow__node::after {
+      right: auto;
+      left: 17px;
+      top: auto;
+      bottom: 100%;
+      margin: 0 0 1px;
+      border-block: 0;
+      border-inline: 3.5px solid transparent;
+      border-top: 6px solid var(--blue);
+    }
+  }
+</style>
